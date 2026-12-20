@@ -1,0 +1,3475 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>JanKar — Smart Spend &amp; Profile Dashboard</title>
+
+  <!-- PWA Fullscreen & Native App Meta Tags (100% Safe, No Third-Party APK) -->
+  <meta name="application-name" content="JanKar" />
+  <meta name="apple-mobile-web-app-title" content="JanKar" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta id="metaThemeColor" name="theme-color" content="#10B981" />
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310B981'/%3E%3Cstop offset='55%25' stop-color='%2314B8A6'/%3E%3Cstop offset='100%25' stop-color='%230891B2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23g)'/%3E%3Ctext x='96' y='118' text-anchor='middle' fill='%23FFFFFF' font-size='78' font-weight='800' font-family='Inter,Arial,sans-serif'%3EJK%3C/text%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310B981'/%3E%3Cstop offset='55%25' stop-color='%2314B8A6'/%3E%3Cstop offset='100%25' stop-color='%230891B2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23g)'/%3E%3Ctext x='96' y='118' text-anchor='middle' fill='%23FFFFFF' font-size='78' font-weight='800' font-family='Inter,Arial,sans-serif'%3EJK%3C/text%3E%3C/svg%3E" />
+
+  <!-- Prevent theme flash before paint -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('jankar_saved_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        if (localStorage.getItem('jankar_saved_animations') === 'off') {
+          document.documentElement.classList.add('no-animations');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-page-gradient: none;
+      --bg-card: #FFFFFF;
+      --bg-card-subtle: #F8FAFC;
+      --border-card: rgba(226, 232, 240, 0.85);
+      --text-primary: #0F172A;
+      --text-secondary: #64748B;
+      --header-bg: rgba(255, 255, 255, 0.86);
+      --shadow-card: 0 2px 12px -4px rgba(15, 23, 42, 0.05);
+      --shadow-hover: 0 12px 28px -8px rgba(15, 23, 42, 0.12);
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0B1120;
+      --bg-page-gradient: radial-gradient(circle at top right, #1E293B 0%, #0B1120 55%);
+      --bg-card: #131C31;
+      --bg-card-subtle: #1A2540;
+      --border-card: rgba(51, 65, 85, 0.72);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --header-bg: rgba(15, 23, 42, 0.88);
+      --shadow-card: 0 4px 18px -4px rgba(0, 0, 0, 0.4);
+      --shadow-hover: 0 16px 32px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    html[data-theme="aurora"] {
+      --bg-page: #F5F3FF;
+      --bg-page-gradient: linear-gradient(135deg, #EEF2FF 0%, #FDF2F8 50%, #ECFDF5 100%);
+      --bg-card: rgba(255, 255, 255, 0.86);
+      --bg-card-subtle: rgba(245, 243, 255, 0.72);
+      --border-card: rgba(196, 181, 253, 0.55);
+      --text-primary: #1E1B4B;
+      --text-secondary: #6B7280;
+      --header-bg: rgba(255, 255, 255, 0.78);
+      --shadow-card: 0 4px 16px -4px rgba(139, 92, 246, 0.12);
+      --shadow-hover: 0 14px 30px -8px rgba(139, 92, 246, 0.22);
+    }
+
+    html[data-theme="ocean"] {
+      --bg-page: #F0F9FF;
+      --bg-page-gradient: linear-gradient(135deg, #E0F2FE 0%, #ECFEFF 52%, #F0FDF4 100%);
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-card-subtle: #F0F9FF;
+      --border-card: rgba(125, 211, 252, 0.55);
+      --text-primary: #0C4A6E;
+      --text-secondary: #475569;
+      --header-bg: rgba(240, 249, 255, 0.85);
+      --shadow-card: 0 4px 16px -4px rgba(14, 165, 233, 0.12);
+      --shadow-hover: 0 14px 30px -8px rgba(14, 165, 233, 0.22);
+    }
+
+    html[data-theme="sunset"] {
+      --bg-page: #FFF7ED;
+      --bg-page-gradient: linear-gradient(135deg, #FFF7ED 0%, #FFF1F2 55%, #FEF3C7 100%);
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-card-subtle: #FFF7ED;
+      --border-card: rgba(253, 186, 116, 0.55);
+      --text-primary: #431407;
+      --text-secondary: #78716C;
+      --header-bg: rgba(255, 247, 237, 0.85);
+      --shadow-card: 0 4px 16px -4px rgba(249, 115, 22, 0.12);
+      --shadow-hover: 0 14px 30px -8px rgba(249, 115, 22, 0.22);
+    }
+
+    html[data-theme="neon-dark"] {
+      --bg-page: #090714;
+      --bg-page-gradient: radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.22), transparent 40%), radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.18), transparent 40%), #090714;
+      --bg-card: rgba(20, 16, 40, 0.92);
+      --bg-card-subtle: rgba(30, 24, 58, 0.85);
+      --border-card: rgba(139, 92, 246, 0.35);
+      --text-primary: #F8FAFC;
+      --text-secondary: #A5B4FC;
+      --header-bg: rgba(13, 10, 28, 0.88);
+      --shadow-card: 0 4px 20px -4px rgba(139, 92, 246, 0.25);
+      --shadow-hover: 0 16px 34px -8px rgba(16, 185, 129, 0.28);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      background-image: var(--bg-page-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Theme-aware overrides for Tailwind utility classes */
+    html[data-theme="dark"] .bg-white,
+    html[data-theme="neon-dark"] .bg-white {
+      background-color: var(--bg-card) !important;
+      border-color: var(--border-card) !important;
+    }
+    html[data-theme="dark"] .bg-slate-50,
+    html[data-theme="dark"] .bg-slate-50\/80,
+    html[data-theme="dark"] .bg-slate-50\/70,
+    html[data-theme="dark"] .bg-slate-100,
+    html[data-theme="neon-dark"] .bg-slate-50,
+    html[data-theme="neon-dark"] .bg-slate-50\/80,
+    html[data-theme="neon-dark"] .bg-slate-50\/70,
+    html[data-theme="neon-dark"] .bg-slate-100 {
+      background-color: var(--bg-card-subtle) !important;
+      border-color: var(--border-card) !important;
+    }
+    html[data-theme="dark"] .text-slate-900,
+    html[data-theme="dark"] .text-slate-800,
+    html[data-theme="neon-dark"] .text-slate-900,
+    html[data-theme="neon-dark"] .text-slate-800 {
+      color: #F8FAFC !important;
+    }
+    html[data-theme="dark"] .text-slate-700,
+    html[data-theme="dark"] .text-slate-600,
+    html[data-theme="neon-dark"] .text-slate-700,
+    html[data-theme="neon-dark"] .text-slate-600 {
+      color: #CBD5E1 !important;
+    }
+    html[data-theme="dark"] .text-slate-500,
+    html[data-theme="dark"] .text-slate-400,
+    html[data-theme="neon-dark"] .text-slate-500,
+    html[data-theme="neon-dark"] .text-slate-400 {
+      color: #94A3B8 !important;
+    }
+    html[data-theme="dark"] .border-slate-200,
+    html[data-theme="dark"] .border-slate-200\/80,
+    html[data-theme="dark"] .border-slate-200\/70,
+    html[data-theme="dark"] .border-slate-100,
+    html[data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    html[data-theme="neon-dark"] .border-slate-200,
+    html[data-theme="neon-dark"] .border-slate-200\/80,
+    html[data-theme="neon-dark"] .border-slate-200\/70,
+    html[data-theme="neon-dark"] .border-slate-100,
+    html[data-theme="neon-dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: var(--border-card) !important;
+    }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select,
+    html[data-theme="neon-dark"] input,
+    html[data-theme="neon-dark"] select {
+      color: #F8FAFC !important;
+      color-scheme: dark;
+    }
+    html[data-theme="aurora"] .bg-white,
+    html[data-theme="ocean"] .bg-white,
+    html[data-theme="sunset"] .bg-white {
+      background-color: var(--bg-card) !important;
+      backdrop-filter: blur(12px);
+      border-color: var(--border-card) !important;
+    }
+    header.app-header {
+      background-color: var(--header-bg) !important;
+      border-color: var(--border-card) !important;
+    }
+
+    /* ===== SMOOTH MICRO-ANIMATIONS (iOS & Material 3 Spring Feel) ===== */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+      70% { opacity: 1; transform: translateY(-2px) scale(1.005); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes modalSpring {
+      0% { opacity: 0; transform: scale(0.92) translateY(18px); }
+      65% { opacity: 1; transform: scale(1.015) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes toastSlideIn {
+      0% { opacity: 0; transform: translateY(16px) scale(0.94); }
+      70% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes subtlePulseGlow {
+      0%, 100% { box-shadow: 0 8px 22px -6px rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 12px 30px -4px rgba(16, 185, 129, 0.58); }
+    }
+
+    .animate-fade-in { animation: fadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-toast { animation: toastSlideIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .card-animate {
+      animation: cardPop 0.44s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, border-color 0.24s ease;
+      box-shadow: var(--shadow-card);
+      will-change: transform;
+    }
+    .card-animate:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+    .modal-spring {
+      animation: modalSpring 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .btn-press, button {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-press:active, button:active { transform: scale(0.96); }
+    .fab-glow { animation: subtlePulseGlow 3s ease-in-out infinite; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* iOS-Style Smooth Toggle Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .ios-switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #CBD5E1;
+      transition: background-color 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="dark"] .ios-switch-track,
+    html[data-theme="neon-dark"] .ios-switch-track {
+      background-color: #334155;
+    }
+    .ios-switch-thumb {
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.22);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ios-switch input:checked + .ios-switch-track {
+      background-color: #10B981;
+    }
+    .ios-switch input:checked + .ios-switch-track .ios-switch-thumb {
+      transform: translateX(20px);
+    }
+
+    html.no-animations *, html.no-animations *::before, html.no-animations *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10 antialiased">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="app-header sticky top-0 z-30 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2">
+
+        <!-- Left: JanKar Brand Logo + Sync Pill -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/25 shrink-0 select-none">
+            <span class="font-extrabold text-sm tracking-tight">JK</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">JanKar</h1>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70">Smart Spend</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="syncStatusPill" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60 truncate max-w-[175px] sm:max-w-none">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <span id="syncStatusText" class="truncate">Saved locally</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Desktop Navigation Tabs -->
+        <nav class="hidden md:flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/60">
+          <button onclick="switchTab('overview')" id="tab-overview" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">Overview</button>
+          <button onclick="switchTab('analytics')" id="tab-analytics" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">Analytics</button>
+          <button onclick="switchTab('manage')" id="tab-manage" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">Manage</button>
+          <button onclick="switchTab('sheets')" id="tab-sheets" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5">
+            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+            Settings
+          </button>
+        </nav>
+
+        <!-- Right: Compact Month Selector & Primary CTA -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center bg-white border border-slate-200 rounded-xl p-0.5 shadow-2xs">
+            <button onclick="shiftMonth(-1)" aria-label="Previous Month" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div onclick="openNativeMonthPicker()" class="relative flex items-center justify-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer select-none min-w-[84px] sm:min-w-[94px]">
+              <span id="monthDisplayLabel" class="text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap tabular-nums">Dec 2026</span>
+              <i data-lucide="calendar" class="w-3 h-3 text-slate-400 shrink-0"></i>
+              <input type="month" id="monthSelector" value="2026-12" onchange="handleMonthChange()" aria-label="Select Month" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+            </div>
+            <button onclick="shiftMonth(1)" aria-label="Next Month" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <button onclick="openTxModal()" class="hidden md:inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm shadow-emerald-500/25 cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Add Transaction
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+
+    <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+    <section id="view-overview" class="space-y-6 animate-fade-in">
+
+      <!-- Header Actions Row -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Accounts &amp; Spend Overview</h2>
+          <p id="overviewProfilesSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Live balances across DD Car Wash, Personal &amp; Mummy.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openBoxModal()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3 py-2 rounded-xl shadow-2xs cursor-pointer">
+            <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-indigo-600"></i>
+            + Add Profile
+          </button>
+          <button onclick="openCategoryModal()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3 py-2 rounded-xl shadow-2xs cursor-pointer">
+            <i data-lucide="tag" class="w-3.5 h-3.5 text-emerald-600"></i>
+            + Add Category
+          </button>
+          <button onclick="openPaymentModeModal()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3 py-2 rounded-xl shadow-2xs cursor-pointer">
+            <i data-lucide="credit-card" class="w-3.5 h-3.5 text-amber-600"></i>
+            + Pay Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI + Profile Cards Grid -->
+      <div id="boxesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- Populated by renderBoxesGrid() -->
+      </div>
+
+      <!-- Charts Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Donut Chart: Spending by Category -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 card-animate flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Spending by Category</h3>
+              <p id="donutSubtitle" class="text-xs text-slate-500 mt-0.5">Selected month breakdown</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="donutBoxFilter" onchange="renderCategoryChart()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none cursor-pointer">
+                <option value="all">All Profiles</option>
+              </select>
+              <button onclick="openCategoryModal()" title="Add Category" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center my-auto">
+            <div class="sm:col-span-6 relative h-48 flex items-center justify-center">
+              <canvas id="categoryDonutChart"></canvas>
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Spent</span>
+                <span id="donutCenterTotal" class="text-base font-extrabold text-slate-900 tabular-nums">₹0</span>
+              </div>
+            </div>
+            <div id="categoryLegendList" class="sm:col-span-6 space-y-2 max-h-48 overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar Chart: 6-Month Expense Trend -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 card-animate flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">6-Month Expense Trend</h3>
+              <p id="trendSubtitle" class="text-xs text-slate-500 mt-0.5">Monthly spend across all profiles</p>
+            </div>
+            <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              Export CSV
+            </button>
+          </div>
+          <div class="relative h-52 sm:h-56 w-full">
+            <canvas id="monthlyTrendChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 card-animate overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h3 class="text-base font-bold text-slate-900">Recent Transactions</h3>
+              <span id="txCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tabular-nums">0</span>
+              <button onclick="toggleAllMonthsView()" id="allMonthsToggleBtn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+                Showing: Selected Month
+              </button>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="Search description, mode..." class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            </div>
+          </div>
+
+          <!-- Filter Rows -->
+          <div class="space-y-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="boxFilterPills"></div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="categoryFilterPills"></div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="paymentFilterPills"></div>
+          </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-5">Date &amp; Time</th>
+                <th class="py-3 px-4">Description</th>
+                <th class="py-3 px-4">Profile</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4">Payment Mode</th>
+                <th class="py-3 px-4 text-right">Amount</th>
+                <th class="py-3 px-5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Card List -->
+        <div id="txMobileList" class="md:hidden divide-y divide-slate-100"></div>
+
+        <!-- Empty State -->
+        <div id="txEmptyState" class="hidden py-12 px-4 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="receipt" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm font-bold text-slate-700">No transactions found</p>
+          <p class="text-xs text-slate-400 mt-1">Tap "+ Add Transaction" to record an expense or income.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ANALYTICS ==================== -->
+    <section id="view-analytics" class="hidden space-y-6 animate-fade-in">
+      <div>
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Detailed Analytics</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Profile-wise and Payment Mode-wise spend breakdown for selected month.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-animate">
+          <h3 class="text-base font-bold text-slate-900 mb-4">Spend by Profile</h3>
+          <div class="relative h-64">
+            <canvas id="analyticsProfileChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-animate">
+          <h3 class="text-base font-bold text-slate-900 mb-4">Spend by Payment Mode</h3>
+          <div class="relative h-64">
+            <canvas id="analyticsPaymentChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-animate">
+        <h3 class="text-base font-bold text-slate-900 mb-4">Payment Mode Breakdown</h3>
+        <div id="analyticsPaymentCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MANAGE ==================== -->
+    <section id="view-manage" class="hidden space-y-6 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Manage Profiles, Categories &amp; Modes</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Add, edit or delete your profiles, categories, and UPI/Bank payment modes.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openChangePasswordModal()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
+            <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-600"></i>
+            Change Password
+          </button>
+          <button onclick="openResetPasswordModal()" class="inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            Reset All Data to ₹0
+          </button>
+        </div>
+      </div>
+
+      <!-- Profiles Management -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-animate space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900">Fund Profiles</h3>
+          <button onclick="openBoxModal()" class="inline-flex items-center gap-1 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Profile
+          </button>
+        </div>
+        <div id="manageBoxesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Payment Modes Management -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-animate space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900">Payment Modes (UPI, Banks &amp; Cash)</h3>
+          <button onclick="openPaymentModeModal()" class="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Mode
+          </button>
+        </div>
+        <div id="managePaymentModesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- Categories Management -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-animate space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900">Categories</h3>
+          <button onclick="openCategoryModal()" class="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Category
+          </button>
+        </div>
+        <div id="manageCategoriesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SETTINGS & SYNC ==================== -->
+    <section id="view-sheets" class="hidden space-y-6 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Settings &amp; Cloud Sync</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Customize themes, sound &amp; haptics, auto-sync schedule, and Google Sheets connection.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openChangePasswordModal()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
+            <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-600"></i>
+            Change Password
+          </button>
+          <button onclick="openResetPasswordModal()" class="inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            Reset All to ₹0
+          </button>
+        </div>
+      </div>
+
+      <!-- Theme Switcher Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 card-animate space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="palette" class="w-4 h-4 text-indigo-600"></i>
+              Appearance &amp; Theme
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Your selected theme is saved permanently across visits.</p>
+          </div>
+          <label class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer shrink-0">
+            <span class="text-xs font-semibold text-slate-700">Smooth Animations</span>
+            <span class="ios-switch">
+              <input type="checkbox" id="animationsToggle" onchange="toggleAnimations(this.checked)" checked />
+              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+            </span>
+          </label>
+        </div>
+
+        <div id="themeSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+      </div>
+
+      <!-- Install on Phone (100% Safe PWA Card) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 card-animate space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 text-white flex items-center justify-center font-extrabold text-sm shadow-md shadow-emerald-500/20 shrink-0">
+              JK
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Install JanKar on Phone (100% Safe)</h3>
+              <p id="pwaInstallStatus" class="text-xs text-slate-500 mt-0.5">Opens fullscreen like a real Android/iOS app with your JK icon — no third-party APK needed.</p>
+            </div>
+          </div>
+          <button type="button" id="pwaInstallBtn" onclick="triggerPWAInstall()" class="inline-flex items-center justify-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm shadow-emerald-500/25 cursor-pointer shrink-0">
+            <i data-lucide="smartphone-nfc" class="w-4 h-4"></i>
+            Install App
+          </button>
+        </div>
+        <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/70 rounded-xl p-3 space-y-1">
+          <p><strong class="text-slate-700">Android (Chrome):</strong> Upload this file as <code>index.html</code> on <em>Netlify Drop</em> or <em>GitHub Pages</em>, open link in Chrome → tap <strong>Install App</strong> above (or <strong>Menu ⋮ → Add to Home screen</strong>).</p>
+          <p><strong class="text-slate-700">iPhone (Safari):</strong> Open link in Safari → tap <strong>Share (↑)</strong> → <strong>Add to Home Screen</strong>.</p>
+        </div>
+      </div>
+
+      <!-- Sound & Haptics Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 card-animate space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bell-ring" class="w-4 h-4 text-emerald-600"></i>
+              Notification Sound &amp; Haptic Vibration
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Professional tactile feedback on transactions, sync &amp; alerts. Saved automatically.</p>
+          </div>
+          <button type="button" onclick="testFeedbackNow()" class="inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer shrink-0">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+            Test Sound &amp; Vibrate
+          </button>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Quick Feedback Mode</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" id="fbMode-mix" onclick="setFeedbackMode('mix')" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Both (Mix)
+            </button>
+            <button type="button" id="fbMode-sound" onclick="setFeedbackMode('sound')" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Sound Only
+            </button>
+            <button type="button" id="fbMode-vibrate" onclick="setFeedbackMode('vibrate')" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Vibrate Only
+            </button>
+            <button type="button" id="fbMode-silent" onclick="setFeedbackMode('silent')" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer">
+              <i data-lucide="volume-x" class="w-3.5 h-3.5"></i> Silent
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <i data-lucide="music" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Notification Sound</p>
+                <p class="text-[11px] text-slate-500">Crisp chime on add, sync &amp; alerts</p>
+              </div>
+            </div>
+            <label class="ios-switch">
+              <input type="checkbox" id="soundToggle" onchange="toggleSound(this.checked)" checked />
+              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                <i data-lucide="vibrate" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Haptic Vibration</p>
+                <p class="text-[11px] text-slate-500">Subtle phone vibration on actions</p>
+              </div>
+            </div>
+            <label class="ios-switch">
+              <input type="checkbox" id="vibrationToggle" onchange="toggleVibration(this.checked)" checked />
+              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-800">Notification Ringtone</p>
+              <p class="text-[11px] text-slate-500">Pick a built-in tone or upload your own audio clip.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer transition-colors">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                Upload Custom Ringtone
+                <input type="file" id="customRingtoneInput" accept="audio/*" onchange="handleCustomRingtoneUpload(event)" class="hidden" />
+              </label>
+              <button type="button" id="removeCustomRingBtn" onclick="removeCustomRingtone()" class="hidden inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-xl cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                Remove
+              </button>
+            </div>
+          </div>
+
+          <div id="soundPresetGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+          <p id="customRingStatus" class="hidden text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/70 rounded-lg px-3 py-1.5"></p>
+        </div>
+      </div>
+
+      <!-- Google Sheets Web App URL & Auto-Sync Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 card-animate space-y-5">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i>
+            Google Sheets Live 2-Way Sync
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Syncs Transactions, Profiles, Categories &amp; Payment Modes in both directions.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input type="url" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/....../exec" class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          <div class="flex flex-wrap gap-2">
+            <button onclick="saveAndSyncSheets()" class="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Save &amp; Sync Now
+            </button>
+            <button onclick="pullFromSheets(false)" class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
+              <i data-lucide="cloud-download" class="w-4 h-4"></i> Pull from Sheet
+            </button>
+            <button onclick="disconnectSheets()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer">
+              Disconnect
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Auto-Sync & Custom Schedule Controls -->
+        <div class="pt-4 border-t border-slate-100 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Daily Auto-Sync Schedule</p>
+                <p id="autoSyncStatusText" class="text-xs text-slate-500">Automatically syncs Dashboard &amp; Sheet once daily at your chosen time.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
+                <span class="text-[11px] font-semibold text-slate-500">Time:</span>
+                <input type="time" id="autoSyncTimeInput" value="03:00" onchange="updateAutoSyncTime(this.value)" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer" />
+              </div>
+              <label class="ios-switch">
+                <input type="checkbox" id="autoSyncToggle" onchange="toggleAutoSync(this.checked)" checked />
+                <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/70 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-slate-800">Sync on App Open</p>
+                <p class="text-[11px] text-slate-500">Pull latest Sheet data whenever app opens</p>
+              </div>
+              <label class="ios-switch">
+                <input type="checkbox" id="autoSyncOnOpenToggle" onchange="toggleAutoSyncOnOpen(this.checked)" />
+                <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+              </label>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/70 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-slate-800">Instant Auto-Push</p>
+                <p class="text-[11px] text-slate-500">Push immediately on add, edit or delete</p>
+              </div>
+              <label class="ios-switch">
+                <input type="checkbox" id="autoPushOnSaveToggle" onchange="toggleAutoPushOnSave(this.checked)" checked />
+                <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- CSV Backup & Restore -->
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-slate-800">CSV Export &amp; Import</p>
+            <p class="text-xs text-slate-500">Backup transactions as CSV or import from Excel / Google Sheets.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+            </button>
+            <label class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import CSV
+              <input type="file" accept=".csv" onchange="importCSV(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Step Apps Script Setup Guide -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 card-animate space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Google Apps Script Setup (4 Steps)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Paste this script in your Google Sheet → Extensions → Apps Script → Deploy as Web App (Anyone).</p>
+          </div>
+          <button onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Apps Script Code
+          </button>
+        </div>
+        <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+          <li>Create a new blank Google Sheet and open <strong>Extensions → Apps Script</strong>.</li>
+          <li>Delete any existing code, paste the copied script below, and click <strong>Save</strong>.</li>
+          <li>Click <strong>Deploy → New deployment → Web app</strong>, set <em>Who has access</em> to <strong>Anyone</strong>, and deploy.</li>
+          <li>Copy the generated <strong>Web App URL</strong>, paste it above, and click <strong>Save &amp; Sync Now</strong>.</li>
+        </ol>
+        <pre id="appsScriptPreview" class="bg-slate-900 text-emerald-300 text-[11px] p-4 rounded-xl overflow-x-auto max-h-56 leading-relaxed"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 pb-safe">
+    <div class="flex items-center justify-around h-16 max-w-md mx-auto relative">
+      <button onclick="switchTab('overview')" id="mob-tab-overview" class="flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-emerald-600 cursor-pointer">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Overview</span>
+      </button>
+      <button onclick="switchTab('analytics')" id="mob-tab-analytics" class="flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-slate-400 cursor-pointer">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Analytics</span>
+      </button>
+
+      <!-- Floating Add Button -->
+      <button onclick="openTxModal()" aria-label="Add Transaction" class="-mt-7 w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg fab-glow cursor-pointer">
+        <i data-lucide="plus" class="w-7 h-7"></i>
+      </button>
+
+      <button onclick="switchTab('manage')" id="mob-tab-manage" class="flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-slate-400 cursor-pointer">
+        <i data-lucide="sliders" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Manage</span>
+      </button>
+      <button onclick="switchTab('sheets')" id="mob-tab-sheets" class="flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-slate-400 cursor-pointer">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: ADD / EDIT TRANSACTION ==================== -->
+  <div id="txModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 modal-spring">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+        <h3 id="txModalTitle" class="text-base font-bold text-slate-900">Add Transaction</h3>
+        <button onclick="closeTxModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="txForm" onsubmit="saveTransaction(event)" class="p-5 space-y-4">
+        <input type="hidden" id="txEditId" />
+
+        <!-- Type Toggle -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <button type="button" id="txTypeExpenseBtn" onclick="setTxType('expense')" class="py-2 rounded-lg text-xs font-bold transition-all cursor-pointer">Expense (-)</button>
+          <button type="button" id="txTypeIncomeBtn" onclick="setTxType('income')" class="py-2 rounded-lg text-xs font-bold transition-all cursor-pointer">Income / Added (+)</button>
+        </div>
+        <input type="hidden" id="txType" value="expense" />
+
+        <!-- Amount & Profile -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹)</label>
+            <input type="number" id="txAmount" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2.5 text-base font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Profile</label>
+            <select id="txBoxId" required class="w-full px-3 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
+          <input type="text" id="txDescription" required placeholder="e.g. Swiggy, Fuel, Car Wash Payment" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+
+        <!-- Category -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-slate-600">Category</label>
+            <button type="button" onclick="openCategoryModal(true)" class="text-[11px] font-semibold text-emerald-600 hover:underline cursor-pointer">+ New Category</button>
+          </div>
+          <select id="txCategory" required class="w-full px-3 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+        </div>
+
+        <!-- Date & Time -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input type="date" id="txDate" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Time</label>
+            <input type="time" id="txTime" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+        </div>
+
+        <!-- Visual Payment Mode Picker -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-slate-600">Payment Mode</label>
+            <button type="button" onclick="openPaymentModeModal(true)" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">+ Add Mode</button>
+          </div>
+          <input type="hidden" id="txPaymentMode" value="PhonePe" />
+          <div id="txPaymentGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-40 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeTxModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm cursor-pointer">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD / EDIT PROFILE ==================== -->
+  <div id="boxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden modal-spring">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h3 id="boxModalTitle" class="text-base font-bold text-slate-900">Add New Profile</h3>
+        <button onclick="closeBoxModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="saveBox(event)" class="p-5 space-y-4">
+        <input type="hidden" id="boxEditId" />
+        <div class="grid grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Icon</label>
+            <input type="text" id="boxEmojiInput" value="💼" maxlength="4" class="w-full px-2 py-2.5 text-center text-lg bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="col-span-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Profile Name</label>
+            <input type="text" id="boxNameInput" required placeholder="e.g. DD Car Wash, Personal" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Available Balance (₹)</label>
+          <input type="number" id="boxAvailableInput" step="0.01" value="0" required class="w-full px-3 py-2.5 text-base font-bold bg-slate-50 border border-slate-200 rounded-xl" />
+          <p class="text-[11px] text-slate-400 mt-1">Same global balance across all months; updates live on transactions.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Accent Color</label>
+          <input type="color" id="boxColorInput" value="#3B82F6" class="w-full h-10 rounded-xl border border-slate-200 cursor-pointer bg-slate-50 p-1" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeBoxModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold cursor-pointer">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: ADD CATEGORY ==================== -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden modal-spring">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h3 class="text-base font-bold text-slate-900">Add Category</h3>
+        <button onclick="closeCategoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="saveCategory(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Emoji</label>
+            <input type="text" id="catEmojiInput" value="🏷️" maxlength="4" class="w-full px-2 py-2.5 text-center text-lg bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="col-span-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Category Name</label>
+            <input type="text" id="catNameInput" required placeholder="e.g. Fuel, Grocery, Maintenance" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tag Color</label>
+          <input type="color" id="catColorInput" value="#10B981" class="w-full h-10 rounded-xl border border-slate-200 cursor-pointer bg-slate-50 p-1" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeCategoryModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold cursor-pointer">Add Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: ADD PAYMENT MODE ==================== -->
+  <div id="paymentModeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden modal-spring">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h3 class="text-base font-bold text-slate-900">Add Payment Mode</h3>
+        <button onclick="closePaymentModeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="savePaymentMode(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Mode Name</label>
+          <input type="text" id="pmNameInput" required placeholder="e.g. CRED, HDFC Card, Amazon Pay" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Short Label / Symbol</label>
+            <input type="text" id="pmShortInput" maxlength="4" placeholder="e.g. CR" class="w-full px-3 py-2.5 text-sm font-bold uppercase bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Brand Color</label>
+            <input type="color" id="pmColorInput" value="#6366F1" class="w-full h-10 rounded-xl border border-slate-200 cursor-pointer bg-slate-50 p-1" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closePaymentModeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer">Add Mode</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: CONFIRMATION DIALOG ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 p-5 space-y-4 modal-spring">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+          <p id="confirmMessage" class="text-xs text-slate-500 mt-1">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold cursor-pointer">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: PASSWORD-PROTECTED RESET ==================== -->
+  <div id="resetPasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden modal-spring">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h3 class="text-base font-bold text-rose-600 flex items-center gap-1.5">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i> Reset All Data to ₹0
+        </h3>
+        <button onclick="closeResetPasswordModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="submitResetWithPassword(event)" class="p-5 space-y-4">
+        <p class="text-xs text-slate-500">Enter your reset password to clear all transactions and reset every profile balance to ₹0.</p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input type="password" id="resetPassInput" required placeholder="Enter password" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+          <p id="resetPassError" class="hidden text-xs font-semibold text-rose-600 mt-1.5"></p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeResetPasswordModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold cursor-pointer">Confirm Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: CHANGE RESET PASSWORD ==================== -->
+  <div id="changePasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden modal-spring">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i> Change Reset Password
+        </h3>
+        <button onclick="closeChangePasswordModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="submitChangePassword(event)" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Current Password</label>
+          <input type="password" id="oldPassInput" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">New Password</label>
+          <input type="password" id="newPassInput" required minlength="4" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Confirm New Password</label>
+          <input type="password" id="confirmNewPassInput" required minlength="4" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+        </div>
+        <p id="changePassError" class="hidden text-xs font-semibold text-rose-600"></p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeChangePasswordModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col items-end gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ---------- CONSTANTS & KEYS ----------
+    const STORAGE_KEY = 'spend_dash_v5_data';
+    const INIT_FLAG_KEY = 'spend_dash_v5_init';
+    const THEME_STORAGE_KEY = 'jankar_saved_theme';
+    const ANIM_STORAGE_KEY = 'jankar_saved_animations';
+    const LAST_TX_PREFS_KEY = 'jankar_last_tx_prefs';
+    const FEEDBACK_PREFS_KEY = 'jankar_feedback_prefs';
+    const CUSTOM_RING_KEY = 'jankar_custom_ringtone';
+
+    // Password Config (Bump RESET_PASSWORD_VERSION to override saved password via code)
+    const DEFAULT_RESET_PASSWORD = 'Pushkar@2003';
+    const RESET_PASSWORD_VERSION = 1;
+
+    const APP_THEMES = [
+      { id: 'light',     name: 'Clean Light',    swatch: 'linear-gradient(135deg,#FFFFFF 0%,#E2E8F0 100%)', ring: '#10B981' },
+      { id: 'dark',      name: 'Midnight Dark',  swatch: 'linear-gradient(135deg,#0F172A 0%,#1E293B 100%)', ring: '#38BDF8' },
+      { id: 'aurora',    name: 'Vibrant Aurora', swatch: 'linear-gradient(135deg,#C7D2FE 0%,#FBCFE8 55%,#A7F3D0 100%)', ring: '#8B5CF6' },
+      { id: 'ocean',     name: 'Ocean Breeze',   swatch: 'linear-gradient(135deg,#BAE6FD 0%,#A5F3FC 55%,#BBF7D0 100%)', ring: '#0EA5E9' },
+      { id: 'sunset',    name: 'Warm Sunset',    swatch: 'linear-gradient(135deg,#FED7AA 0%,#FECDD3 55%,#FDE68A 100%)', ring: '#F97316' },
+      { id: 'neon-dark', name: 'Cyber Neon',     swatch: 'linear-gradient(135deg,#1E1B4B 0%,#4C1D95 55%,#065F46 100%)', ring: '#A855F7' }
+    ];
+
+    const SOUND_PRESETS = [
+      { id: 'chime',  name: 'Crystal Chime', icon: '✨' },
+      { id: 'pop',    name: 'Apple Pop',     icon: '🫧' },
+      { id: 'glass',  name: 'Glass Ping',    icon: '🔔' },
+      { id: 'coin',   name: 'Rupee Coin',    icon: '🪙' },
+      { id: 'custom', name: 'Custom Ring',   icon: '🎵' }
+    ];
+
+    const DEFAULT_BOXES = [
+      { id: 'box-ddcar',    name: 'DD Car Wash', emoji: '🚗', color: '#0EA5E9', baseAvailable: 0 },
+      { id: 'box-personal', name: 'Personal',    emoji: '👤', color: '#8B5CF6', baseAvailable: 0 },
+      { id: 'box-mummy',    name: 'Mummy',       emoji: '👩', color: '#EC4899', baseAvailable: 0 }
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      { name: 'Food',        emoji: '🍔', color: '#F97316' },
+      { name: 'Rent',        emoji: '🏠', color: '#3B82F6' },
+      { name: 'Shopping',    emoji: '🛍️', color: '#A855F7' },
+      { name: 'Travel',      emoji: '🚕', color: '#06B6D4' },
+      { name: 'Bills',       emoji: '⚡', color: '#10B981' },
+      { name: 'Car Wash',    emoji: '🧼', color: '#0EA5E9' },
+      { name: 'Salary/Fund', emoji: '💰', color: '#22C55E' },
+      { name: 'Other',       emoji: '📦', color: '#64748B' }
+    ];
+
+    const DEFAULT_PAYMENT_MODES = [
+      { name: 'Paytm',      brandKey: 'paytm',    color: '#00BAF2', short: 'PTM' },
+      { name: 'PhonePe',    brandKey: 'phonepe',  color: '#5F259F', short: 'Pe' },
+      { name: 'Google Pay', brandKey: 'gpay',     color: '#4285F4', short: 'GPay' },
+      { name: 'Union',      brandKey: 'union',    color: '#D71920', short: 'UBI' },
+      { name: 'SBI YONO',   brandKey: 'sbi',      color: '#280071', short: 'YONO' },
+      { name: 'Federal',    brandKey: 'federal',  color: '#004E9A', short: 'FED' },
+      { name: 'Airtel',     brandKey: 'airtel',   color: '#E40000', short: 'AIR' },
+      { name: 'Slice',      brandKey: 'slice',    color: '#7B2CBF', short: 'SLC' },
+      { name: 'Super Pay',  brandKey: 'superpay', color: '#10B981', short: 'SP' },
+      { name: 'Cash',       brandKey: 'cash',     color: '#16A34A', short: '₹' }
+    ];
+
+    const APPS_SCRIPT_CODE = [
+      'function doGet(e) {',
+      '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
+      '  return ContentService.createTextOutput(JSON.stringify({',
+      '    status: "ok",',
+      '    transactions: readSheet(ss, "Transactions", ["id","date","time","description","boxId","boxName","category","paymentMode","type","amount"]),',
+      '    boxes: readSheet(ss, "Profiles", ["id","name","emoji","color","baseAvailable"]),',
+      '    categories: readSheet(ss, "Categories", ["name","emoji","color"]),',
+      '    paymentModes: readSheet(ss, "PaymentModes", ["name","brandKey","color","short"])',
+      '  })).setMimeType(ContentService.MimeType.JSON);',
+      '}',
+      '',
+      'function doPost(e) {',
+      '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
+      '  var body = JSON.parse(e.postData.contents || "{}");',
+      '  var action = body.action || "sync_all";',
+      '  if (action === "sync_all") {',
+      '    writeSheet(ss, "Transactions", ["id","date","time","description","boxId","boxName","category","paymentMode","type","amount"], body.transactions || []);',
+      '    writeSheet(ss, "Profiles", ["id","name","emoji","color","baseAvailable"], body.boxes || []);',
+      '    writeSheet(ss, "Categories", ["name","emoji","color"], body.categories || []);',
+      '    writeSheet(ss, "PaymentModes", ["name","brandKey","color","short"], body.paymentModes || []);',
+      '  } else if (action === "add" && body.items) {',
+      '    var sh = getOrCreateSheet(ss, "Transactions", ["id","date","time","description","boxId","boxName","category","paymentMode","type","amount"]);',
+      '    body.items.forEach(function(item) {',
+      '      sh.appendRow([item.id, item.date, item.time || "", item.description, item.boxId, item.boxName || "", item.category, item.paymentMode, item.type, item.amount]);',
+      '    });',
+      '  } else if (action === "delete" && body.id) {',
+      '    var sh2 = ss.getSheetByName("Transactions");',
+      '    if (sh2) {',
+      '      var data = sh2.getDataRange().getValues();',
+      '      for (var i = data.length - 1; i >= 1; i--) {',
+      '        if (String(data[i][0]) === String(body.id)) sh2.deleteRow(i + 1);',
+      '      }',
+      '    }',
+      '  }',
+      '  return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);',
+      '}',
+      '',
+      'function getOrCreateSheet(ss, name, headers) {',
+      '  var sh = ss.getSheetByName(name);',
+      '  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(headers); }',
+      '  return sh;',
+      '}',
+      '',
+      'function readSheet(ss, name, headers) {',
+      '  var sh = ss.getSheetByName(name);',
+      '  if (!sh) return [];',
+      '  var vals = sh.getDataRange().getValues();',
+      '  if (vals.length < 2) return [];',
+      '  var out = [];',
+      '  for (var i = 1; i < vals.length; i++) {',
+      '    var obj = {};',
+      '    for (var j = 0; j < headers.length; j++) obj[headers[j]] = vals[i][j];',
+      '    out.push(obj);',
+      '  }',
+      '  return out;',
+      '}',
+      '',
+      'function writeSheet(ss, name, headers, rows) {',
+      '  var sh = getOrCreateSheet(ss, name, headers);',
+      '  sh.clearContents();',
+      '  sh.appendRow(headers);',
+      '  if (!rows.length) return;',
+      '  var matrix = rows.map(function(r) { return headers.map(function(h) { return r[h] !== undefined ? r[h] : ""; }); });',
+      '  sh.getRange(2, 1, matrix.length, headers.length).setValues(matrix);',
+      '}'
+    ].join('\n');
+
+    let audioCtx = null;
+    let donutChart = null;
+    let trendChart = null;
+    let analyticsProfileChart = null;
+    let analyticsPaymentChart = null;
+    let returnToTxAfterCat = false;
+    let returnToTxAfterPm = false;
+    let confirmCallback = null;
+    let deferredInstallPrompt = null;
+
+    const THEME_STATUS_COLORS = {
+      light: '#F8FAFC',
+      dark: '#0B1120',
+      aurora: '#EEF2FF',
+      ocean: '#E0F2FE',
+      sunset: '#FFF7ED',
+      'neon-dark': '#090714'
+    };
+
+    // ---------- PWA MANIFEST & INSTALL SETUP ----------
+    function setupPWAManifest() {
+      try {
+        const iconSvg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#10B981'/><stop offset='55%' stop-color='#14B8A6'/><stop offset='100%' stop-color='#0891B2'/></linearGradient></defs><rect width='512' height='512' rx='112' fill='url(#g)'/><text x='256' y='315' text-anchor='middle' fill='#FFFFFF' font-size='210' font-weight='800' font-family='Inter,Arial,sans-serif'>JK</text></svg>";
+        const iconBlobUrl = URL.createObjectURL(new Blob([iconSvg], { type: 'image/svg+xml' }));
+
+        const manifest = {
+          name: 'JanKar — Smart Spend Dashboard',
+          short_name: 'JanKar',
+          description: 'Personal & Business Spend Dashboard with Google Sheets 2-Way Sync',
+          start_url: '.',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: THEME_STATUS_COLORS[state.theme] || '#F8FAFC',
+          theme_color: THEME_STATUS_COLORS[state.theme] || '#10B981',
+          icons: [
+            { src: iconBlobUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconBlobUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        let link = document.getElementById('dynamicManifest');
+        if (!link) {
+          link = document.createElement('link');
+          link.id = 'dynamicManifest';
+          link.rel = 'manifest';
+          document.head.appendChild(link);
+        }
+        link.href = manifestUrl;
+
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) {
+          const btn = document.getElementById('pwaInstallBtn');
+          const status = document.getElementById('pwaInstallStatus');
+          if (btn) btn.classList.add('hidden');
+          if (status) status.textContent = 'JanKar is installed & running in fullscreen app mode ✓';
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const status = document.getElementById('pwaInstallStatus');
+      if (status) status.textContent = 'Ready! Tap "Install App" to add JanKar to your Home Screen.';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('pwaInstallBtn');
+      const status = document.getElementById('pwaInstallStatus');
+      if (btn) btn.classList.add('hidden');
+      if (status) status.textContent = 'JanKar installed on your phone ✓';
+      playFeedback('income');
+      showToast('JanKar installed on your phone ✓', 'success');
+    });
+
+    async function triggerPWAInstall() {
+      playFeedback('tap');
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Installing JanKar...', 'success');
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+      showToast('In Chrome, tap Menu (⋮) → "Add to Home screen" / "Install app".', 'info');
+    }
+
+    // ---------- APPLICATION STATE ----------
+    let state = {
+      boxes: [],
+      categories: [],
+      paymentModes: [],
+      transactions: [],
+      sheetsUrl: '',
+      lastSynced: null,
+      lastSaved: null,
+      autoSyncEnabled: true,
+      autoSyncTime: '03:00',
+      autoSyncOnOpen: false,
+      autoPushOnSave: true,
+      lastAutoSyncDate: null,
+      theme: 'light',
+      animationsEnabled: true,
+      soundEnabled: true,
+      vibrationEnabled: true,
+      soundPreset: 'chime',
+      customRingName: '',
+      customRingData: '',
+      lastTxPrefs: { boxId: null, category: null, paymentMode: null },
+      resetPassword: DEFAULT_RESET_PASSWORD,
+      resetPasswordVersion: RESET_PASSWORD_VERSION,
+      syncState: 'idle',
+      selectedMonth: getCurrentLocalMonth(),
+      showAllMonths: false,
+      activeBoxFilter: 'all',
+      activeCategoryFilter: 'All',
+      activePaymentFilter: 'All',
+      searchQuery: '',
+      activeTab: 'overview'
+    };
+
+    // ---------- DATE & FORMAT HELPERS ----------
+    function getCurrentLocalDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getCurrentLocalMonth() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getCurrentLocalTime() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      const abs = Math.abs(n);
+      const formatted = abs.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      return (n < 0 ? '-₹' : '₹') + formatted;
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return '';
+      const parts = String(dateStr).split('-');
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function formatDisplayTime(timeStr) {
+      if (!timeStr) return '';
+      const parts = String(timeStr).split(':');
+      if (parts.length < 2) return timeStr;
+      let h = parseInt(parts[0], 10);
+      const m = parts[1].slice(0, 2);
+      if (isNaN(h)) return timeStr;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${m} ${ampm}`;
+    }
+
+    function formatShortMonthYear(ym) {
+      if (!ym || !ym.includes('-')) return ym || 'Dec 2026';
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, (m || 1) - 1, 1);
+      if (isNaN(d.getTime())) return ym;
+      return d.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    function isIncomeTx(tx) {
+      return tx && String(tx.type || '').toLowerCase() === 'income';
+    }
+
+    function compareTxDateTimeDesc(a, b) {
+      const ka = `${a.date || ''} ${a.time || '00:00'}`;
+      const kb = `${b.date || ''} ${b.time || '00:00'}`;
+      return kb.localeCompare(ka);
+    }
+
+    // ---------- LOAD & SAVE STATE ----------
+    function loadState() {
+      try {
+        const isInitialized = localStorage.getItem(INIT_FLAG_KEY) === 'true';
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const savedThemePref = localStorage.getItem(THEME_STORAGE_KEY);
+        const savedAnimPref = localStorage.getItem(ANIM_STORAGE_KEY);
+        let savedTxPrefs = null;
+        let savedFeedback = null;
+        let savedCustomRing = null;
+        try {
+          const rawPrefs = localStorage.getItem(LAST_TX_PREFS_KEY);
+          if (rawPrefs) savedTxPrefs = JSON.parse(rawPrefs);
+          const rawFb = localStorage.getItem(FEEDBACK_PREFS_KEY);
+          if (rawFb) savedFeedback = JSON.parse(rawFb);
+          const rawRing = localStorage.getItem(CUSTOM_RING_KEY);
+          if (rawRing) savedCustomRing = JSON.parse(rawRing);
+        } catch (err) {}
+
+        if (isInitialized && raw) {
+          const parsed = JSON.parse(raw);
+          state.boxes = Array.isArray(parsed.boxes) && parsed.boxes.length
+            ? parsed.boxes
+            : JSON.parse(JSON.stringify(DEFAULT_BOXES));
+          state.categories = Array.isArray(parsed.categories) && parsed.categories.length
+            ? parsed.categories
+            : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+          state.paymentModes = Array.isArray(parsed.paymentModes) && parsed.paymentModes.length
+            ? parsed.paymentModes
+            : JSON.parse(JSON.stringify(DEFAULT_PAYMENT_MODES));
+          state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+          state.sheetsUrl = parsed.sheetsUrl || '';
+          state.lastSynced = parsed.lastSynced || null;
+          state.lastSaved = parsed.lastSaved || null;
+          state.autoSyncEnabled = parsed.autoSyncEnabled !== undefined ? Boolean(parsed.autoSyncEnabled) : true;
+          state.autoSyncTime = parsed.autoSyncTime || '03:00';
+          state.autoSyncOnOpen = Boolean(parsed.autoSyncOnOpen);
+          state.autoPushOnSave = parsed.autoPushOnSave !== undefined ? Boolean(parsed.autoPushOnSave) : true;
+          state.lastAutoSyncDate = parsed.lastAutoSyncDate || null;
+          state.theme = savedThemePref || parsed.theme || 'light';
+          state.animationsEnabled = savedAnimPref !== null
+            ? savedAnimPref !== 'off'
+            : (parsed.animationsEnabled !== undefined ? Boolean(parsed.animationsEnabled) : true);
+          state.soundEnabled = savedFeedback && savedFeedback.soundEnabled !== undefined
+            ? Boolean(savedFeedback.soundEnabled)
+            : (parsed.soundEnabled !== undefined ? Boolean(parsed.soundEnabled) : true);
+          state.vibrationEnabled = savedFeedback && savedFeedback.vibrationEnabled !== undefined
+            ? Boolean(savedFeedback.vibrationEnabled)
+            : (parsed.vibrationEnabled !== undefined ? Boolean(parsed.vibrationEnabled) : true);
+          state.soundPreset = (savedFeedback && savedFeedback.soundPreset) || parsed.soundPreset || 'chime';
+          state.customRingName = (savedCustomRing && savedCustomRing.name) || '';
+          state.customRingData = (savedCustomRing && savedCustomRing.data) || '';
+          state.lastTxPrefs = savedTxPrefs || parsed.lastTxPrefs || { boxId: null, category: null, paymentMode: null };
+
+          if (parsed.resetPasswordVersion === RESET_PASSWORD_VERSION && parsed.resetPassword) {
+            state.resetPassword = parsed.resetPassword;
+            state.resetPasswordVersion = parsed.resetPasswordVersion;
+          } else {
+            state.resetPassword = DEFAULT_RESET_PASSWORD;
+            state.resetPasswordVersion = RESET_PASSWORD_VERSION;
+          }
+        } else {
+          state.boxes = JSON.parse(JSON.stringify(DEFAULT_BOXES));
+          state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+          state.paymentModes = JSON.parse(JSON.stringify(DEFAULT_PAYMENT_MODES));
+          state.transactions = [];
+          state.theme = savedThemePref || 'light';
+          state.animationsEnabled = savedAnimPref !== null ? savedAnimPref !== 'off' : true;
+          state.soundEnabled = savedFeedback && savedFeedback.soundEnabled !== undefined ? Boolean(savedFeedback.soundEnabled) : true;
+          state.vibrationEnabled = savedFeedback && savedFeedback.vibrationEnabled !== undefined ? Boolean(savedFeedback.vibrationEnabled) : true;
+          state.soundPreset = (savedFeedback && savedFeedback.soundPreset) || 'chime';
+          state.customRingName = (savedCustomRing && savedCustomRing.name) || '';
+          state.customRingData = (savedCustomRing && savedCustomRing.data) || '';
+          state.lastTxPrefs = savedTxPrefs || { boxId: null, category: null, paymentMode: null };
+          state.resetPassword = DEFAULT_RESET_PASSWORD;
+          state.resetPasswordVersion = RESET_PASSWORD_VERSION;
+          saveState();
+        }
+      } catch (e) {
+        console.error('Load state error:', e);
+        state.boxes = JSON.parse(JSON.stringify(DEFAULT_BOXES));
+        state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+        state.paymentModes = JSON.parse(JSON.stringify(DEFAULT_PAYMENT_MODES));
+        state.transactions = [];
+      }
+    }
+
+    function saveState() {
+      try {
+        state.lastSaved = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(INIT_FLAG_KEY, 'true');
+        localStorage.setItem(THEME_STORAGE_KEY, state.theme);
+        localStorage.setItem(ANIM_STORAGE_KEY, state.animationsEnabled ? 'on' : 'off');
+        localStorage.setItem(LAST_TX_PREFS_KEY, JSON.stringify(state.lastTxPrefs || {}));
+        localStorage.setItem(FEEDBACK_PREFS_KEY, JSON.stringify({
+          soundEnabled: state.soundEnabled,
+          vibrationEnabled: state.vibrationEnabled,
+          soundPreset: state.soundPreset
+        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          boxes: state.boxes,
+          categories: state.categories,
+          paymentModes: state.paymentModes,
+          transactions: state.transactions,
+          sheetsUrl: state.sheetsUrl,
+          lastSynced: state.lastSynced,
+          lastSaved: state.lastSaved,
+          autoSyncEnabled: state.autoSyncEnabled,
+          autoSyncTime: state.autoSyncTime,
+          autoSyncOnOpen: state.autoSyncOnOpen,
+          autoPushOnSave: state.autoPushOnSave,
+          lastAutoSyncDate: state.lastAutoSyncDate,
+          theme: state.theme,
+          animationsEnabled: state.animationsEnabled,
+          soundEnabled: state.soundEnabled,
+          vibrationEnabled: state.vibrationEnabled,
+          soundPreset: state.soundPreset,
+          lastTxPrefs: state.lastTxPrefs,
+          resetPassword: state.resetPassword,
+          resetPasswordVersion: state.resetPasswordVersion
+        }));
+        updateSyncStatusUI();
+      } catch (e) {
+        console.error('Save state error:', e);
+      }
+    }
+
+    // ---------- BRAND SVG ICONS FOR PAYMENT MODES ----------
+    function getPaymentIconHtml(modeName, sizeClass) {
+      const sz = sizeClass || 'w-5 h-5';
+      const meta = state.paymentModes.find(m => m.name.toLowerCase() === String(modeName || '').toLowerCase());
+      const key = meta ? meta.brandKey : '';
+      const color = meta ? meta.color : '#64748B';
+      const short = (meta && meta.short) ? meta.short : String(modeName || '?').slice(0, 2).toUpperCase();
+
+      const svgs = {
+        paytm: `<svg viewBox="0 0 32 32" class="${sz} shrink-0"><rect width="32" height="32" rx="8" fill="#002970"/><text x="16" y="15" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800" font-family="Inter,sans-serif">Pay</text><text x="16" y="24" text-anchor="middle" fill="#00BAF2" font-size="9" font-weight="800" font-family="Inter,sans-serif">tm</text></svg>`,
+        phonepe: `<svg viewBox="0 0 32 32" class="${sz} shrink-0"><rect width="32" height="32" rx="8" fill="#5F259F"/><text x="16" y="22" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="800" font-family="Inter,sans-serif">पे</text></svg>`,
+        gpay: `<svg viewBox="0 0 32 32" class="${sz} shrink-0"><rect width="32" height="32" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/><path d="M23.5 16.3c0-.6-.1-1.2-.2-1.7H16v3.3h4.2c-.2 1-.8 1.9-1.7 2.5v2h2.7c1.6-1.5 2.3-3.6 2.3-6.1z" fill="#4285F4"/><path d="M16 24c2.2 0 4.1-.7 5.5-2l-2.7-2c-.7.5-1.7.8-2.8.8-2.2 0-4-1.5-4.7-3.4H8.5v2.1C9.9 22.3 12.7 24 16 24z" fill="#34A853"/><path d="M11.3 17.4c-.2-.5-.3-1-.3-1.4s.1-1 .3-1.4v-2.1H8.5C7.9 13.6 7.5 14.8 7.5 16s.4 2.4 1 3.5l2.8-2.1z" fill="#FBBC05"/><path d="M16 11.2c1.2 0 2.3.4 3.1 1.2l2.3-2.3C20.1 8.8 18.2 8 16 8c-3.3 0-6.1 1.7-7.5 4.5l2.8 2.1c.7-1.9 2.5-3.4 4.7-3.4z" fill="#EA4335"/></svg>`,
+        union: `<svg viewBox="0 0 32 32" class="${sz} shrink-0"><rect width="32" height="32" rx="8" fill="#D71920"/><path d="M8 9h5v10c0 2 1.2 3 3 3s3-1 3-3V9h5v10c0 4.5-3.2 7.5-8 7.5S8 23.5 8 19V9z" fill="#FFFFFF"/><rect x="13.5" y="9" width="5" height="4" fill="#005BAA"/></svg>`,
+        sbi: `<svg viewBox="0 0 32 32" class="${sz} shrink-0"><rect width="32" height="32" rx="8" fill="#280071"/><circle cx="16" cy="14" r="7.5" fill="#00B5EF"/><circle cx="16" cy="14" r="2.6" fill="#280071"/><rect x="14.7" y="16" width="2.6" height="6" fill="#280071"/></svg>`,
+        federal: `<svg viewBox="0 0 32 32" class="${sz} shrink-0"><rect width="32" height="32" rx="8" fill="#004E9A"/><rect x="5" y="21" width="22" height="4" rx="2" fill="#FDB913"/><text x="16" y="17.5" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800" font-family="Inter,sans-serif">FED</text></svg>`,
+        airtel: `<svg viewBox="0 0 32 32" class="${sz} shrink-0"><rect width="32" height="32" rx="8" fill="#E40000"/><path d="M21 10c-5 0-10 4-10 8.5 0 2.5 2 4 4.3 4 2.4 0 4.4-1.7 5.7-4.5.3 1.8.8 3.2 2 4.2l1.8-1.8c-1.2-1.4-1.3-4.6-.8-7.4.3-1.8-1.1-3-3-3zm-2 8.2c-1 1.4-2.1 2-3.1 2-1 0-1.7-.7-1.7-1.7 0-2.1 2.7-4.7 5.8-5.2-.2 1.8-.4 3.8-1 4.9z" fill="#FFFFFF"/></svg>`,
+        slice: `<svg viewBox="0 0 32 32" class="${sz} shrink-0"><rect width="32" height="32" rx="8" fill="#7B2CBF"/><path d="M10 21c2.5 2 8.5 2 11-.8 2-2.2.8-5-2.6-5.7l-3.6-.7c-1.6-.3-2.1-1.2-1.3-2.2 1-1.2 4.1-1.3 6.3.2l1.8-2.3c-3.1-2.2-8.2-2-10.4.6-2 2.3-.7 5.1 2.5 5.8l3.6.7c1.6.3 2.1 1.2 1.3 2.2-1.1 1.3-4.3 1.4-6.7-.3L10 21z" fill="#FFFFFF"/></svg>`,
+        superpay: `<svg viewBox="0 0 32 32" class="${sz} shrink-0"><rect width="32" height="32" rx="8" fill="#10B981"/><path d="M17.5 6L9 17.5h6.5L14 26l9-12h-6.5L17.5 6z" fill="#FFFFFF"/></svg>`,
+        cash: `<svg viewBox="0 0 32 32" class="${sz} shrink-0"><rect width="32" height="32" rx="8" fill="#16A34A"/><text x="16" y="22.5" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="Inter,sans-serif">₹</text></svg>`
+      };
+
+      if (svgs[key]) return svgs[key];
+      return `<svg viewBox="0 0 32 32" class="${sz} shrink-0"><rect width="32" height="32" rx="8" fill="${escapeHtml(color)}"/><text x="16" y="20" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800" font-family="Inter,sans-serif">${escapeHtml(short.slice(0, 3))}</text></svg>`;
+    }
+
+    // ---------- SOUND & HAPTIC VIBRATION ENGINE ----------
+    function triggerHaptic(pattern) {
+      if (!state.vibrationEnabled) return;
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern || 15);
+        }
+      } catch (e) {}
+    }
+
+    function playBuiltInTone(preset, kind) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const playNote = (freq, startOffset, duration, type, peakGain) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.0001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(peakGain || 0.13, now + startOffset + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        if (kind === 'error') {
+          playNote(240, 0, 0.12, 'triangle', 0.15);
+          playNote(180, 0.11, 0.16, 'triangle', 0.15);
+          return;
+        }
+        if (kind === 'delete') {
+          playNote(360, 0, 0.09, 'sine', 0.1);
+          playNote(250, 0.07, 0.12, 'sine', 0.09);
+          return;
+        }
+
+        if (preset === 'pop') {
+          playNote(520, 0, 0.07, 'sine', 0.16);
+          playNote(780, 0.055, 0.09, 'sine', 0.12);
+        } else if (preset === 'glass') {
+          playNote(1046.5, 0, 0.24, 'sine', 0.12);
+          playNote(1568, 0.06, 0.28, 'sine', 0.08);
+        } else if (preset === 'coin') {
+          playNote(987.77, 0, 0.09, 'sine', 0.14);
+          playNote(1318.5, 0.08, 0.22, 'sine', 0.15);
+        } else {
+          const notes = kind === 'income' ? [587.33, 880, 1174.66] : [659.25, 987.77];
+          notes.forEach((f, idx) => playNote(f, idx * 0.075, 0.22, 'sine', 0.13));
+        }
+      } catch (e) {}
+    }
+
+    function playFeedback(kind) {
+      const k = kind || 'success';
+      if (state.vibrationEnabled) {
+        if (k === 'tap') triggerHaptic(10);
+        else if (k === 'error') triggerHaptic([35, 35, 35]);
+        else if (k === 'delete') triggerHaptic(22);
+        else if (k === 'income' || k === 'sync') triggerHaptic([16, 40, 22]);
+        else triggerHaptic(18);
+      }
+
+      if (!state.soundEnabled || k === 'tap') return;
+
+      if (state.soundPreset === 'custom' && state.customRingData && k !== 'error') {
+        try {
+          const audio = new Audio(state.customRingData);
+          audio.volume = 0.75;
+          audio.play().catch(() => playBuiltInTone('chime', k));
+          return;
+        } catch (e) {}
+      }
+      playBuiltInTone(state.soundPreset, k);
+    }
+
+    function setFeedbackMode(mode) {
+      if (mode === 'mix') {
+        state.soundEnabled = true;
+        state.vibrationEnabled = true;
+      } else if (mode === 'sound') {
+        state.soundEnabled = true;
+        state.vibrationEnabled = false;
+      } else if (mode === 'vibrate') {
+        state.soundEnabled = false;
+        state.vibrationEnabled = true;
+      } else {
+        state.soundEnabled = false;
+        state.vibrationEnabled = false;
+      }
+      saveState();
+      renderFeedbackSettings();
+      if (mode !== 'silent') playFeedback('success');
+      const msg = mode === 'mix'
+        ? 'Sound + Vibration (Mix) enabled ✓'
+        : mode === 'sound'
+          ? 'Sound Only enabled ✓'
+          : mode === 'vibrate'
+            ? 'Vibration Only enabled ✓'
+            : 'Silent mode enabled';
+      showToast(msg, 'info');
+    }
+
+    function toggleSound(enabled) {
+      state.soundEnabled = Boolean(enabled);
+      saveState();
+      renderFeedbackSettings();
+      if (state.soundEnabled) playFeedback('success');
+    }
+
+    function toggleVibration(enabled) {
+      state.vibrationEnabled = Boolean(enabled);
+      saveState();
+      renderFeedbackSettings();
+      if (state.vibrationEnabled) triggerHaptic([18, 35, 18]);
+    }
+
+    function selectSoundPreset(presetId) {
+      if (presetId === 'custom' && !state.customRingData) {
+        const fileEl = document.getElementById('customRingtoneInput');
+        if (fileEl) fileEl.click();
+        return;
+      }
+      state.soundPreset = presetId;
+      saveState();
+      renderFeedbackSettings();
+      if (state.soundEnabled) playFeedback('success');
+    }
+
+    function handleCustomRingtoneUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 1.5 * 1024 * 1024) {
+        showToast('Audio file too large. Pick a short clip under 1.5 MB.', 'error');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const dataUrl = e.target.result;
+          localStorage.setItem(CUSTOM_RING_KEY, JSON.stringify({ name: file.name, data: dataUrl }));
+          state.customRingName = file.name;
+          state.customRingData = dataUrl;
+          state.soundPreset = 'custom';
+          state.soundEnabled = true;
+          saveState();
+          renderFeedbackSettings();
+          playFeedback('success');
+          showToast('Custom ringtone "' + file.name + '" saved ✓', 'success');
+        } catch (err) {
+          showToast('Could not save ringtone (storage limit). Try a smaller clip.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeCustomRingtone() {
+      try { localStorage.removeItem(CUSTOM_RING_KEY); } catch (e) {}
+      state.customRingName = '';
+      state.customRingData = '';
+      if (state.soundPreset === 'custom') state.soundPreset = 'chime';
+      saveState();
+      renderFeedbackSettings();
+      showToast('Custom ringtone removed', 'info');
+    }
+
+    function testFeedbackNow() {
+      if (!state.soundEnabled && !state.vibrationEnabled) {
+        showToast('Both Sound & Vibration are currently OFF', 'info');
+        return;
+      }
+      playFeedback('income');
+      showToast('Testing notification feedback ✨', 'success');
+    }
+
+    function renderFeedbackSettings() {
+      const sToggle = document.getElementById('soundToggle');
+      const vToggle = document.getElementById('vibrationToggle');
+      if (sToggle) sToggle.checked = state.soundEnabled;
+      if (vToggle) vToggle.checked = state.vibrationEnabled;
+
+      const currentMode = (state.soundEnabled && state.vibrationEnabled)
+        ? 'mix'
+        : state.soundEnabled
+          ? 'sound'
+          : state.vibrationEnabled
+            ? 'vibrate'
+            : 'silent';
+
+      ['mix', 'sound', 'vibrate', 'silent'].forEach(m => {
+        const btn = document.getElementById('fbMode-' + m);
+        if (!btn) return;
+        btn.className = m === currentMode
+          ? 'flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500/30 text-xs font-bold cursor-pointer'
+          : 'flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-600 hover:bg-slate-100 text-xs font-semibold cursor-pointer';
+      });
+
+      const presetGrid = document.getElementById('soundPresetGrid');
+      if (presetGrid) {
+        presetGrid.innerHTML = SOUND_PRESETS.map(p => {
+          const active = state.soundPreset === p.id;
+          const isCustomMissing = p.id === 'custom' && !state.customRingData;
+          return `
+            <button type="button" onclick="selectSoundPreset('${p.id}')" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
+              active
+                ? 'border-indigo-500 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-500/30'
+                : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-slate-100'
+            } ${isCustomMissing ? 'opacity-70 border-dashed' : ''}">
+              <span>${p.icon}</span>
+              <span class="truncate">${escapeHtml(p.name)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const ringStatus = document.getElementById('customRingStatus');
+      const removeBtn = document.getElementById('removeCustomRingBtn');
+      if (ringStatus && removeBtn) {
+        if (state.customRingData && state.customRingName) {
+          ringStatus.textContent = 'Uploaded Ringtone: ' + state.customRingName;
+          ringStatus.classList.remove('hidden');
+          removeBtn.classList.remove('hidden');
+        } else {
+          ringStatus.classList.add('hidden');
+          removeBtn.classList.add('hidden');
+        }
+      }
+      refreshIcons();
+    }
+
+    // ---------- THEME & ANIMATIONS ----------
+    function applyTheme(themeId) {
+      const valid = APP_THEMES.some(t => t.id === themeId) ? themeId : 'light';
+      state.theme = valid;
+      document.documentElement.setAttribute('data-theme', valid);
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (metaTheme) metaTheme.setAttribute('content', THEME_STATUS_COLORS[valid] || '#10B981');
+      if (state.animationsEnabled) {
+        document.documentElement.classList.remove('no-animations');
+      } else {
+        document.documentElement.classList.add('no-animations');
+      }
+      const animToggle = document.getElementById('animationsToggle');
+      if (animToggle) animToggle.checked = state.animationsEnabled;
+    }
+
+    function selectTheme(themeId) {
+      applyTheme(themeId);
+      saveState();
+      renderThemeSelector();
+      renderTrendChart();
+      if (state.activeTab === 'analytics') renderAnalytics();
+      playFeedback('tap');
+      const meta = APP_THEMES.find(t => t.id === themeId);
+      showToast('Theme switched to ' + (meta ? meta.name : themeId) + ' ✨', 'success');
+    }
+
+    function toggleAnimations(enabled) {
+      state.animationsEnabled = Boolean(enabled);
+      applyTheme(state.theme);
+      saveState();
+      playFeedback('tap');
+      showToast(state.animationsEnabled ? 'Smooth animations enabled ✨' : 'Animations turned off', 'info');
+    }
+
+    function renderThemeSelector() {
+      const grid = document.getElementById('themeSelectorGrid');
+      if (!grid) return;
+      grid.innerHTML = APP_THEMES.map(t => {
+        const active = state.theme === t.id;
+        return `
+          <button type="button" onclick="selectTheme('${t.id}')" class="p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+            active ? 'border-emerald-500 ring-2 ring-emerald-500/30 bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300 bg-slate-50/60'
+          }">
+            <div class="h-10 rounded-xl mb-2 border border-black/5 shadow-inner" style="background:${t.swatch}"></div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(t.name)}</span>
+              ${active ? '<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>' : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ---------- CORE COMPUTATIONS ----------
+    function getBoxById(boxId) {
+      return state.boxes.find(b => b.id === boxId) || state.boxes[0] || { id: 'default', name: 'General', emoji: '💼', color: '#64748B', baseAvailable: 0 };
+    }
+
+    function getCategoryMeta(catName) {
+      return state.categories.find(c => c.name.toLowerCase() === String(catName || '').toLowerCase()) || { name: catName || 'Other', emoji: '🏷️', color: '#64748B' };
+    }
+
+    function getMonthTransactions(ym) {
+      const target = ym || state.selectedMonth;
+      return state.transactions.filter(t => String(t.date || '').startsWith(target));
+    }
+
+    function computeBoxStats(box) {
+      const allBoxTx = state.transactions.filter(t => t.boxId === box.id);
+      let allIncome = 0;
+      let allExpense = 0;
+      allBoxTx.forEach(t => {
+        const amt = Number(t.amount) || 0;
+        if (isIncomeTx(t)) allIncome += amt;
+        else allExpense += amt;
+      });
+      const available = (Number(box.baseAvailable) || 0) + allIncome - allExpense;
+
+      const monthBoxTx = allBoxTx.filter(t => String(t.date || '').startsWith(state.selectedMonth));
+      let monthSpent = 0;
+      let monthAdded = 0;
+      monthBoxTx.forEach(t => {
+        const amt = Number(t.amount) || 0;
+        if (isIncomeTx(t)) monthAdded += amt;
+        else monthSpent += amt;
+      });
+
+      return { available, monthSpent, monthAdded };
+    }
+
+    // ---------- NAVIGATION & FILTERS ----------
+    function switchTab(tab) {
+      state.activeTab = tab;
+      playFeedback('tap');
+      ['overview', 'analytics', 'manage', 'sheets'].forEach(t => {
+        const view = document.getElementById('view-' + t);
+        if (view) view.classList.toggle('hidden', t !== tab);
+
+        const deskBtn = document.getElementById('tab-' + t);
+        if (deskBtn) {
+          deskBtn.className = t === tab
+            ? 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-slate-900 shadow-2xs transition-all cursor-pointer inline-flex items-center gap-1.5'
+            : 'px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-900 transition-all cursor-pointer inline-flex items-center gap-1.5';
+        }
+
+        const mobBtn = document.getElementById('mob-tab-' + t);
+        if (mobBtn) {
+          mobBtn.className = t === tab
+            ? 'flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-emerald-600 cursor-pointer'
+            : 'flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-slate-400 cursor-pointer';
+        }
+      });
+
+      if (tab === 'analytics') renderAnalytics();
+      if (tab === 'manage') renderManageTab();
+      if (tab === 'sheets') {
+        renderThemeSelector();
+        renderFeedbackSettings();
+      }
+      refreshIcons();
+    }
+
+    function openNativeMonthPicker() {
+      const inp = document.getElementById('monthSelector');
+      if (!inp) return;
+      try {
+        if (typeof inp.showPicker === 'function') inp.showPicker();
+        else inp.focus();
+      } catch (e) {}
+    }
+
+    function shiftMonth(delta) {
+      playFeedback('tap');
+      const [y, m] = state.selectedMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      state.selectedMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      renderAll();
+    }
+
+    function handleMonthChange() {
+      const val = document.getElementById('monthSelector').value;
+      if (val) {
+        state.selectedMonth = val;
+        playFeedback('tap');
+        renderAll();
+      }
+    }
+
+    function toggleAllMonthsView() {
+      state.showAllMonths = !state.showAllMonths;
+      playFeedback('tap');
+      renderTransactions();
+    }
+
+    function handleSearch(q) {
+      state.searchQuery = String(q || '').trim().toLowerCase();
+      renderTransactions();
+    }
+
+    function setBoxFilter(id) {
+      state.activeBoxFilter = id;
+      playFeedback('tap');
+      renderFilterPills();
+      renderTransactions();
+    }
+
+    function setCategoryFilter(cat) {
+      state.activeCategoryFilter = cat;
+      playFeedback('tap');
+      renderFilterPills();
+      renderTransactions();
+    }
+
+    function setPaymentFilter(pm) {
+      state.activePaymentFilter = pm;
+      playFeedback('tap');
+      renderFilterPills();
+      renderTransactions();
+    }
+
+    // ---------- SYNC STATUS UI ----------
+    function updateSyncStatusUI() {
+      const pill = document.getElementById('syncStatusPill');
+      const txt = document.getElementById('syncStatusText');
+      if (!pill || !txt) return;
+
+      if (state.syncState === 'syncing') {
+        pill.className = 'inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70';
+        txt.textContent = 'Syncing with Sheet...';
+      } else if (state.syncState === 'error') {
+        pill.className = 'inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/70';
+        txt.textContent = 'Saved locally (Sync error)';
+      } else if (state.sheetsUrl && state.lastSynced) {
+        pill.className = 'inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70';
+        txt.textContent = 'Synced • ' + state.lastSynced;
+      } else if (state.lastSaved) {
+        pill.className = 'inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70';
+        txt.textContent = 'Saved locally • ' + state.lastSaved;
+      } else {
+        txt.textContent = 'Saved locally';
+      }
+    }
+
+    // ---------- RENDER ALL ----------
+    function renderAll() {
+      const sel = document.getElementById('monthSelector');
+      if (sel && sel.value !== state.selectedMonth) sel.value = state.selectedMonth;
+      const monthLabelEl = document.getElementById('monthDisplayLabel');
+      if (monthLabelEl) monthLabelEl.textContent = formatShortMonthYear(state.selectedMonth);
+
+      const urlInput = document.getElementById('sheetsUrlInput');
+      if (urlInput && state.sheetsUrl && !urlInput.value) urlInput.value = state.sheetsUrl;
+
+      const autoToggle = document.getElementById('autoSyncToggle');
+      if (autoToggle) autoToggle.checked = state.autoSyncEnabled;
+      const autoTimeInput = document.getElementById('autoSyncTimeInput');
+      if (autoTimeInput) autoTimeInput.value = state.autoSyncTime || '03:00';
+      const autoOpenToggle = document.getElementById('autoSyncOnOpenToggle');
+      if (autoOpenToggle) autoOpenToggle.checked = state.autoSyncOnOpen;
+      const autoPushToggle = document.getElementById('autoPushOnSaveToggle');
+      if (autoPushToggle) autoPushToggle.checked = state.autoPushOnSave;
+
+      const autoTxt = document.getElementById('autoSyncStatusText');
+      if (autoTxt) {
+        const niceTime = formatDisplayTime(state.autoSyncTime || '03:00');
+        autoTxt.textContent = state.autoSyncEnabled
+          ? (state.lastAutoSyncDate
+              ? 'Daily ' + niceTime + ' auto-sync active • Last synced on ' + state.lastAutoSyncDate
+              : 'Automatically syncs Dashboard & Sheet once daily at ' + niceTime + '.')
+          : 'Daily scheduled auto-sync is paused.';
+      }
+
+      const subEl = document.getElementById('overviewProfilesSubtitle');
+      if (subEl) {
+        const names = state.boxes.map(b => b.name);
+        if (names.length === 0) subEl.textContent = 'Add a profile to start tracking your spend & balances.';
+        else if (names.length === 1) subEl.textContent = 'Live balances for ' + names[0] + '.';
+        else subEl.textContent = 'Live balances across ' + names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1] + '.';
+      }
+
+      updateSyncStatusUI();
+      renderThemeSelector();
+      renderFeedbackSettings();
+      renderBoxesGrid();
+      populateDonutBoxFilter();
+      renderCategoryChart();
+      renderTrendChart();
+      renderFilterPills();
+      renderTransactions();
+      if (state.activeTab === 'analytics') renderAnalytics();
+      if (state.activeTab === 'manage') renderManageTab();
+      refreshIcons();
+    }
+
+    // ---------- RENDER PROFILES & TOTAL KPI GRID ----------
+    function renderBoxesGrid() {
+      const grid = document.getElementById('boxesGrid');
+      if (!grid) return;
+
+      let totalMonthSpent = 0;
+      let totalMonthAdded = 0;
+      let totalAvailable = 0;
+
+      const statsList = state.boxes.map(b => {
+        const st = computeBoxStats(b);
+        totalMonthSpent += st.monthSpent;
+        totalMonthAdded += st.monthAdded;
+        totalAvailable += st.available;
+        return { box: b, stats: st };
+      });
+
+      const totalCardHtml = `
+        <div class="rounded-2xl p-5 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white shadow-lg card-animate flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Total Spent (All)</p>
+              <p class="text-[11px] text-slate-300 mt-0.5">${formatShortMonthYear(state.selectedMonth)}</p>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="my-3">
+            <p class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">${formatINR(totalMonthSpent)}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/10 text-xs">
+            <div>
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold">Added (Mo)</span>
+              <span class="font-bold text-emerald-300 tabular-nums">+${formatINR(totalMonthAdded)}</span>
+            </div>
+            <div class="text-right">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold">Total Avail</span>
+              <span class="font-bold text-white tabular-nums">${formatINR(totalAvailable)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const profileCardsHtml = statsList.map(({ box, stats }, idx) => {
+        const denom = Math.max(stats.monthSpent + Math.max(stats.available, 0), 1);
+        const pct = Math.min(100, Math.round((stats.monthSpent / denom) * 100));
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-animate flex flex-col justify-between" style="animation-delay:${(idx + 1) * 55}ms">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0" style="background:${escapeHtml(box.color)}18; border:1px solid ${escapeHtml(box.color)}33;">
+                  ${escapeHtml(box.emoji || '💼')}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(box.name)}</h3>
+                  <p class="text-[11px] text-slate-400">${formatShortMonthYear(state.selectedMonth)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openTxModal(null, '${escapeJs(box.id)}', 'income')" title="Add Fund / Income" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 cursor-pointer">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="openBoxModal('${escapeJs(box.id)}')" title="Edit Profile" class="p-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-500 cursor-pointer">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 my-4 text-center">
+              <div class="bg-slate-50 rounded-xl py-2 px-1.5">
+                <span class="block text-[10px] font-semibold uppercase text-slate-400">Spent</span>
+                <span class="text-xs sm:text-sm font-extrabold text-rose-600 tabular-nums">${formatINR(stats.monthSpent)}</span>
+              </div>
+              <div class="bg-slate-50 rounded-xl py-2 px-1.5">
+                <span class="block text-[10px] font-semibold uppercase text-slate-400">Added</span>
+                <span class="text-xs sm:text-sm font-extrabold text-emerald-600 tabular-nums">+${formatINR(stats.monthAdded)}</span>
+              </div>
+              <div class="bg-slate-50 rounded-xl py-2 px-1.5">
+                <span class="block text-[10px] font-semibold uppercase text-slate-400">Avail</span>
+                <span class="text-xs sm:text-sm font-extrabold ${stats.available < 0 ? 'text-rose-600' : 'text-slate-900'} tabular-nums">${formatINR(stats.available)}</span>
+              </div>
+            </div>
+
+            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${escapeHtml(box.color)}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.innerHTML = totalCardHtml + profileCardsHtml;
+    }
+
+    // ---------- CHARTS ----------
+    function populateDonutBoxFilter() {
+      const sel = document.getElementById('donutBoxFilter');
+      if (!sel) return;
+      const cur = sel.value || 'all';
+      sel.innerHTML = '<option value="all">All Profiles</option>' +
+        state.boxes.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.emoji)} ${escapeHtml(b.name)}</option>`).join('');
+      if (Array.from(sel.options).some(o => o.value === cur)) sel.value = cur;
+    }
+
+    function renderCategoryChart() {
+      const canvas = document.getElementById('categoryDonutChart');
+      const legend = document.getElementById('categoryLegendList');
+      const centerEl = document.getElementById('donutCenterTotal');
+      const subEl = document.getElementById('donutSubtitle');
+      if (!canvas || !legend) return;
+
+      const boxFilter = (document.getElementById('donutBoxFilter') || {}).value || 'all';
+      const txs = getMonthTransactions().filter(t => !isIncomeTx(t) && (boxFilter === 'all' || t.boxId === boxFilter));
+
+      const map = {};
+      let total = 0;
+      txs.forEach(t => {
+        const c = t.category || 'Other';
+        const amt = Number(t.amount) || 0;
+        map[c] = (map[c] || 0) + amt;
+        total += amt;
+      });
+
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      if (centerEl) centerEl.textContent = formatINR(total);
+      if (subEl) subEl.textContent = formatShortMonthYear(state.selectedMonth) + ' • ' + entries.length + ' categories';
+
+      const labels = entries.length ? entries.map(e => e[0]) : ['No Spend'];
+      const data = entries.length ? entries.map(e => e[1]) : [1];
+      const colors = entries.length ? entries.map(e => getCategoryMeta(e[0]).color) : ['#E2E8F0'];
+
+      if (donutChart) donutChart.destroy();
+      donutChart = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{ data, backgroundColor: colors, borderWidth: 0, hoverOffset: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '70%',
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      if (!entries.length) {
+        legend.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No expenses recorded for this month.</p>';
+        return;
+      }
+
+      legend.innerHTML = entries.map(([cat, amt]) => {
+        const meta = getCategoryMeta(cat);
+        const pct = total ? Math.round((amt / total) * 100) : 0;
+        return `
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(meta.color)}"></span>
+              <span class="truncate font-medium text-slate-700">${escapeHtml(meta.emoji)} ${escapeHtml(cat)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 tabular-nums">
+              <span class="text-slate-400 font-semibold">${pct}%</span>
+              <span class="font-bold text-slate-900">${formatINR(amt)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTrendChart() {
+      const canvas = document.getElementById('monthlyTrendChart');
+      if (!canvas) return;
+
+      const [y, m] = state.selectedMonth.split('-').map(Number);
+      const months = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(y, m - 1 - i, 1);
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        months.push({ ym, label: d.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }) });
+      }
+
+      const values = months.map(mo => {
+        return getMonthTransactions(mo.ym)
+          .filter(t => !isIncomeTx(t))
+          .reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+      });
+
+      const isDark = state.theme === 'dark' || state.theme === 'neon-dark';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.18)';
+      const tickColor = isDark ? '#94A3B8' : '#64748B';
+
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: months.map(mo => mo.label),
+          datasets: [{
+            label: 'Monthly Spend',
+            data: values,
+            backgroundColor: months.map((_, i) => i === 5 ? '#10B981' : '#3B82F6'),
+            borderRadius: 8,
+            maxBarThickness: 40
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: { color: tickColor, callback: v => '₹' + Number(v).toLocaleString('en-IN') }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: tickColor }
+            }
+          }
+        }
+      });
+    }
+
+    // ---------- TRANSACTIONS LIST & FILTERS ----------
+    function renderFilterPills() {
+      const boxWrap = document.getElementById('boxFilterPills');
+      const catWrap = document.getElementById('categoryFilterPills');
+      const pmWrap = document.getElementById('paymentFilterPills');
+
+      if (boxWrap) {
+        const pillCls = active => active
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white shrink-0 cursor-pointer'
+          : 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 cursor-pointer';
+        boxWrap.innerHTML = `<span class="text-[10px] font-bold uppercase text-slate-400 mr-1 shrink-0">Profile:</span>` +
+          `<button onclick="setBoxFilter('all')" class="${pillCls(state.activeBoxFilter === 'all')}">All</button>` +
+          state.boxes.map(b => `<button onclick="setBoxFilter('${escapeJs(b.id)}')" class="${pillCls(state.activeBoxFilter === b.id)}">${escapeHtml(b.emoji)} ${escapeHtml(b.name)}</button>`).join('');
+      }
+
+      if (catWrap) {
+        const pillCls = active => active
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white shrink-0 cursor-pointer'
+          : 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 cursor-pointer';
+        catWrap.innerHTML = `<span class="text-[10px] font-bold uppercase text-slate-400 mr-1 shrink-0">Category:</span>` +
+          `<button onclick="setCategoryFilter('All')" class="${pillCls(state.activeCategoryFilter === 'All')}">All</button>` +
+          state.categories.map(c => `<button onclick="setCategoryFilter('${escapeJs(c.name)}')" class="${pillCls(state.activeCategoryFilter === c.name)}">${escapeHtml(c.emoji)} ${escapeHtml(c.name)}</button>`).join('');
+      }
+
+      if (pmWrap) {
+        const pillCls = active => active
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white shrink-0 cursor-pointer'
+          : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 cursor-pointer';
+        pmWrap.innerHTML = `<span class="text-[10px] font-bold uppercase text-slate-400 mr-1 shrink-0">Pay Mode:</span>` +
+          `<button onclick="setPaymentFilter('All')" class="${pillCls(state.activePaymentFilter === 'All')}">All</button>` +
+          state.paymentModes.map(pm => `<button onclick="setPaymentFilter('${escapeJs(pm.name)}')" class="${pillCls(state.activePaymentFilter === pm.name)}">${getPaymentIconHtml(pm.name, 'w-3.5 h-3.5')} ${escapeHtml(pm.name)}</button>`).join('');
+      }
+    }
+
+    function renderTransactions() {
+      const tbody = document.getElementById('txTableBody');
+      const mobList = document.getElementById('txMobileList');
+      const empty = document.getElementById('txEmptyState');
+      const countBadge = document.getElementById('txCountBadge');
+      const toggleBtn = document.getElementById('allMonthsToggleBtn');
+      if (!tbody || !mobList) return;
+
+      if (toggleBtn) {
+        toggleBtn.textContent = state.showAllMonths
+          ? 'Showing: All Months'
+          : 'Showing: ' + formatShortMonthYear(state.selectedMonth);
+      }
+
+      const baseList = state.showAllMonths ? state.transactions : getMonthTransactions();
+      const filtered = baseList.filter(t => {
+        if (state.activeBoxFilter !== 'all' && t.boxId !== state.activeBoxFilter) return false;
+        if (state.activeCategoryFilter !== 'All' && t.category !== state.activeCategoryFilter) return false;
+        if (state.activePaymentFilter !== 'All' && t.paymentMode !== state.activePaymentFilter) return false;
+        if (state.searchQuery) {
+          const hay = `${t.description || ''} ${t.category || ''} ${t.paymentMode || ''} ${getBoxById(t.boxId).name}`.toLowerCase();
+          if (!hay.includes(state.searchQuery)) return false;
+        }
+        return true;
+      }).sort(compareTxDateTimeDesc);
+
+      if (countBadge) countBadge.textContent = String(filtered.length);
+
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        mobList.innerHTML = '';
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(t => {
+        const box = getBoxById(t.boxId);
+        const cat = getCategoryMeta(t.category);
+        const inc = isIncomeTx(t);
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-3 px-5 whitespace-nowrap">
+              <div class="text-xs font-semibold text-slate-800">${formatDisplayDate(t.date)}</div>
+              <div class="text-[11px] text-slate-400">${formatDisplayTime(t.time) || '—'}</div>
+            </td>
+            <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(t.description)}</td>
+            <td class="py-3 px-4">
+              <span class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-lg" style="background:${escapeHtml(box.color)}18; color:${escapeHtml(box.color)}">
+                ${escapeHtml(box.emoji)} ${escapeHtml(box.name)}
+              </span>
+            </td>
+            <td class="py-3 px-4">
+              <span class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700">
+                ${escapeHtml(cat.emoji)} ${escapeHtml(t.category)}
+              </span>
+            </td>
+            <td class="py-3 px-4">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                ${getPaymentIconHtml(t.paymentMode, 'w-5 h-5')}
+                ${escapeHtml(t.paymentMode)}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right font-extrabold tabular-nums ${inc ? 'text-emerald-600' : 'text-rose-600'}">
+              ${inc ? '+' : '-'}${formatINR(t.amount)}
+            </td>
+            <td class="py-3 px-5 text-right whitespace-nowrap">
+              <button onclick="openTxModal('${escapeJs(t.id)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer" title="Edit">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="confirmDeleteTx('${escapeJs(t.id)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Delete">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobList.innerHTML = filtered.map(t => {
+        const box = getBoxById(t.boxId);
+        const cat = getCategoryMeta(t.category);
+        const inc = isIncomeTx(t);
+        return `
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-center shrink-0">
+                ${getPaymentIconHtml(t.paymentMode, 'w-6 h-6')}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(t.description)}</p>
+                <p class="text-[11px] text-slate-500 truncate">
+                  ${escapeHtml(box.emoji)} ${escapeHtml(box.name)} • ${escapeHtml(cat.emoji)} ${escapeHtml(t.category)}
+                </p>
+                <p class="text-[10px] text-slate-400 mt-0.5">${formatDisplayDate(t.date)} ${t.time ? '• ' + formatDisplayTime(t.time) : ''}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-extrabold tabular-nums ${inc ? 'text-emerald-600' : 'text-rose-600'}">
+                ${inc ? '+' : '-'}${formatINR(t.amount)}
+              </p>
+              <div class="flex items-center justify-end gap-1 mt-1">
+                <button onclick="openTxModal('${escapeJs(t.id)}')" class="p-1 rounded-md text-slate-400 hover:text-indigo-600 cursor-pointer">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="confirmDeleteTx('${escapeJs(t.id)}')" class="p-1 rounded-md text-slate-400 hover:text-rose-600 cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshIcons();
+    }
+
+    // ---------- ANALYTICS TAB ----------
+    function renderAnalytics() {
+      const monthTx = getMonthTransactions().filter(t => !isIncomeTx(t));
+      const isDark = state.theme === 'dark' || state.theme === 'neon-dark';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.18)';
+      const tickColor = isDark ? '#94A3B8' : '#64748B';
+
+      const profCanvas = document.getElementById('analyticsProfileChart');
+      if (profCanvas) {
+        const labels = state.boxes.map(b => b.name);
+        const vals = state.boxes.map(b => monthTx.filter(t => t.boxId === b.id).reduce((s, t) => s + (Number(t.amount) || 0), 0));
+        if (analyticsProfileChart) analyticsProfileChart.destroy();
+        analyticsProfileChart = new Chart(profCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{ label: 'Spent', data: vals, backgroundColor: state.boxes.map(b => b.color), borderRadius: 8, maxBarThickness: 46 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+              x: { grid: { display: false }, ticks: { color: tickColor } }
+            }
+          }
+        });
+      }
+
+      const pmMap = {};
+      state.paymentModes.forEach(pm => { pmMap[pm.name] = 0; });
+      monthTx.forEach(t => {
+        const pm = t.paymentMode || 'Cash';
+        pmMap[pm] = (pmMap[pm] || 0) + (Number(t.amount) || 0);
+      });
+      const pmEntries = Object.entries(pmMap).sort((a, b) => b[1] - a[1]);
+
+      const pmCanvas = document.getElementById('analyticsPaymentChart');
+      if (pmCanvas) {
+        if (analyticsPaymentChart) analyticsPaymentChart.destroy();
+        analyticsPaymentChart = new Chart(pmCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: pmEntries.map(e => e[0]),
+            datasets: [{
+              label: 'Spent',
+              data: pmEntries.map(e => e[1]),
+              backgroundColor: pmEntries.map(e => {
+                const m = state.paymentModes.find(p => p.name === e[0]);
+                return m ? m.color : '#6366F1';
+              }),
+              borderRadius: 8,
+              maxBarThickness: 36
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+              x: { grid: { display: false }, ticks: { color: tickColor } }
+            }
+          }
+        });
+      }
+
+      const pmCards = document.getElementById('analyticsPaymentCards');
+      if (pmCards) {
+        pmCards.innerHTML = pmEntries.map(([name, amt]) => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center gap-2.5">
+            ${getPaymentIconHtml(name, 'w-7 h-7')}
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(name)}</p>
+              <p class="text-xs font-extrabold text-emerald-600 tabular-nums">${formatINR(amt)}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ---------- MANAGE TAB ----------
+    function renderManageTab() {
+      const boxesWrap = document.getElementById('manageBoxesGrid');
+      if (boxesWrap) {
+        boxesWrap.innerHTML = state.boxes.map(b => {
+          const st = computeBoxStats(b);
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl">${escapeHtml(b.emoji)}</span>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(b.name)}</p>
+                  <p class="text-[11px] text-slate-500 tabular-nums">Avail: ${formatINR(st.available)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openBoxModal('${escapeJs(b.id)}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button onclick="confirmDeleteBox('${escapeJs(b.id)}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const pmWrap = document.getElementById('managePaymentModesGrid');
+      if (pmWrap) {
+        pmWrap.innerHTML = state.paymentModes.map(pm => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${getPaymentIconHtml(pm.name, 'w-6 h-6')}
+              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(pm.name)}</span>
+            </div>
+            <button onclick="confirmDeletePaymentMode('${escapeJs(pm.name)}')" class="p-1 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer shrink-0">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      const catWrap = document.getElementById('manageCategoriesGrid');
+      if (catWrap) {
+        catWrap.innerHTML = state.categories.map(c => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span>${escapeHtml(c.emoji)}</span>
+              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.name)}</span>
+            </div>
+            <button onclick="confirmDeleteCategory('${escapeJs(c.name)}')" class="p-1 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer shrink-0">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+      refreshIcons();
+    }
+
+    // ---------- MODAL 1: TRANSACTIONS CRUD ----------
+    function populateTxDropdowns(selectedBoxId, selectedCategory, selectedPaymentMode) {
+      const boxSel = document.getElementById('txBoxId');
+      if (boxSel) {
+        boxSel.innerHTML = state.boxes.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.emoji)} ${escapeHtml(b.name)}</option>`).join('');
+        if (selectedBoxId && state.boxes.some(b => b.id === selectedBoxId)) boxSel.value = selectedBoxId;
+      }
+
+      const catSel = document.getElementById('txCategory');
+      if (catSel) {
+        catSel.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.emoji)} ${escapeHtml(c.name)}</option>`).join('');
+        if (selectedCategory && state.categories.some(c => c.name === selectedCategory)) catSel.value = selectedCategory;
+      }
+
+      const pmGrid = document.getElementById('txPaymentGrid');
+      const activePm = (selectedPaymentMode && state.paymentModes.some(p => p.name === selectedPaymentMode))
+        ? selectedPaymentMode
+        : (state.paymentModes[0] ? state.paymentModes[0].name : 'Cash');
+      document.getElementById('txPaymentMode').value = activePm;
+
+      if (pmGrid) {
+        pmGrid.innerHTML = state.paymentModes.map(pm => {
+          const isSel = pm.name === activePm;
+          return `
+            <button type="button" onclick="selectTxPaymentMode('${escapeJs(pm.name)}')" class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border text-[11px] font-semibold cursor-pointer ${
+              isSel ? 'border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500/30' : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-slate-100'
+            }">
+              ${getPaymentIconHtml(pm.name, 'w-6 h-6')}
+              <span class="truncate w-full text-center">${escapeHtml(pm.name)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectTxPaymentMode(name) {
+      document.getElementById('txPaymentMode').value = name;
+      playFeedback('tap');
+      populateTxDropdowns(document.getElementById('txBoxId').value, document.getElementById('txCategory').value, name);
+    }
+
+    function setTxType(type) {
+      document.getElementById('txType').value = type;
+      const expBtn = document.getElementById('txTypeExpenseBtn');
+      const incBtn = document.getElementById('txTypeIncomeBtn');
+      if (type === 'income') {
+        incBtn.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500 text-white shadow-xs cursor-pointer';
+        expBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-500 cursor-pointer';
+      } else {
+        expBtn.className = 'py-2 rounded-lg text-xs font-bold bg-rose-500 text-white shadow-xs cursor-pointer';
+        incBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-500 cursor-pointer';
+      }
+    }
+
+    function openTxModal(editId, preselectBoxId, preselectType) {
+      playFeedback('tap');
+      const modal = document.getElementById('txModal');
+      const title = document.getElementById('txModalTitle');
+      document.getElementById('txForm').reset();
+      document.getElementById('txEditId').value = editId || '';
+
+      if (editId) {
+        const tx = state.transactions.find(t => t.id === editId);
+        if (!tx) return;
+        title.textContent = 'Edit Transaction';
+        setTxType(isIncomeTx(tx) ? 'income' : 'expense');
+        document.getElementById('txAmount').value = tx.amount;
+        document.getElementById('txDescription').value = tx.description;
+        document.getElementById('txDate').value = tx.date || getCurrentLocalDate();
+        document.getElementById('txTime').value = tx.time || getCurrentLocalTime();
+        populateTxDropdowns(tx.boxId, tx.category, tx.paymentMode);
+      } else {
+        title.textContent = preselectType === 'income' ? 'Add Fund / Income' : 'Add Transaction';
+        setTxType(preselectType || 'expense');
+        document.getElementById('txDate').value = getCurrentLocalDate();
+        document.getElementById('txTime').value = getCurrentLocalTime();
+        const defBox = preselectBoxId || (state.lastTxPrefs && state.lastTxPrefs.boxId) || (state.boxes[0] && state.boxes[0].id);
+        const defCat = (state.lastTxPrefs && state.lastTxPrefs.category) || (state.categories[0] && state.categories[0].name);
+        const defPm = (state.lastTxPrefs && state.lastTxPrefs.paymentMode) || (state.paymentModes[0] && state.paymentModes[0].name);
+        populateTxDropdowns(defBox, defCat, defPm);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeTxModal() {
+      const modal = document.getElementById('txModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const id = document.getElementById('txEditId').value;
+      const boxId = document.getElementById('txBoxId').value;
+      const category = document.getElementById('txCategory').value;
+      const paymentMode = document.getElementById('txPaymentMode').value;
+      const entry = {
+        id: id || ('tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        type: document.getElementById('txType').value || 'expense',
+        amount: parseFloat(document.getElementById('txAmount').value) || 0,
+        boxId,
+        boxName: getBoxById(boxId).name,
+        description: document.getElementById('txDescription').value.trim(),
+        category,
+        paymentMode,
+        date: document.getElementById('txDate').value || getCurrentLocalDate(),
+        time: document.getElementById('txTime').value || getCurrentLocalTime()
+      };
+
+      state.lastTxPrefs = { boxId, category, paymentMode };
+
+      if (id) {
+        const idx = state.transactions.findIndex(t => t.id === id);
+        if (idx !== -1) state.transactions[idx] = { ...state.transactions[idx], ...entry };
+        saveState();
+        playFeedback('success');
+        showToast('Transaction updated & saved ✓', 'success');
+        if (state.sheetsUrl && state.autoPushOnSave) syncAllToSheets(true);
+      } else {
+        state.transactions.unshift(entry);
+        saveState();
+        playFeedback(isIncomeTx(entry) ? 'income' : 'success');
+        showToast(isIncomeTx(entry) ? 'Income added to profile balance ✓' : 'Expense recorded & saved ✓', 'success');
+        if (state.sheetsUrl && state.autoPushOnSave) pushItemsToSheets([entry]);
+      }
+
+      closeTxModal();
+      renderAll();
+    }
+
+    function confirmDeleteTx(id) {
+      openConfirmModal('Delete Transaction?', 'This entry will be permanently removed and your profile balance will recalculate automatically.', () => {
+        state.transactions = state.transactions.filter(t => t.id !== id);
+        saveState();
+        renderAll();
+        playFeedback('delete');
+        showToast('Transaction deleted & saved ✓', 'info');
+        if (state.sheetsUrl && state.autoPushOnSave) deleteItemFromSheets(id);
+      });
+    }
+
+    // ---------- MODAL 2: PROFILE CRUD ----------
+    function openBoxModal(editId) {
+      playFeedback('tap');
+      const modal = document.getElementById('boxModal');
+      document.getElementById('boxEditId').value = editId || '';
+      if (editId) {
+        const b = state.boxes.find(x => x.id === editId);
+        if (!b) return;
+        const st = computeBoxStats(b);
+        document.getElementById('boxModalTitle').textContent = 'Edit Profile';
+        document.getElementById('boxEmojiInput').value = b.emoji || '💼';
+        document.getElementById('boxNameInput').value = b.name;
+        document.getElementById('boxAvailableInput').value = st.available;
+        document.getElementById('boxColorInput').value = b.color || '#3B82F6';
+      } else {
+        document.getElementById('boxModalTitle').textContent = 'Add New Profile';
+        document.getElementById('boxEmojiInput').value = '💼';
+        document.getElementById('boxNameInput').value = '';
+        document.getElementById('boxAvailableInput').value = 0;
+        document.getElementById('boxColorInput').value = '#10B981';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeBoxModal() {
+      const modal = document.getElementById('boxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveBox(e) {
+      e.preventDefault();
+      const editId = document.getElementById('boxEditId').value;
+      const emoji = document.getElementById('boxEmojiInput').value.trim() || '💼';
+      const name = document.getElementById('boxNameInput').value.trim();
+      const desiredAvail = parseFloat(document.getElementById('boxAvailableInput').value) || 0;
+      const color = document.getElementById('boxColorInput').value || '#3B82F6';
+      if (!name) return;
+
+      if (editId) {
+        const b = state.boxes.find(x => x.id === editId);
+        if (b) {
+          const curStats = computeBoxStats(b);
+          const netTxDelta = curStats.available - (Number(b.baseAvailable) || 0);
+          b.emoji = emoji;
+          b.name = name;
+          b.color = color;
+          b.baseAvailable = desiredAvail - netTxDelta;
+        }
+        showToast('Profile updated ✓', 'success');
+      } else {
+        state.boxes.push({
+          id: 'box-' + Date.now(),
+          name,
+          emoji,
+          color,
+          baseAvailable: desiredAvail
+        });
+        showToast('Profile "' + name + '" added ✓', 'success');
+      }
+
+      saveState();
+      playFeedback('success');
+      closeBoxModal();
+      renderAll();
+      if (state.sheetsUrl && state.autoPushOnSave) syncAllToSheets(true);
+    }
+
+    function confirmDeleteBox(id) {
+      if (state.boxes.length <= 1) {
+        showToast('At least one profile is required.', 'error');
+        return;
+      }
+      const b = getBoxById(id);
+      openConfirmModal('Delete Profile "' + b.name + '"?', 'Existing transactions in this profile will stay in history.', () => {
+        state.boxes = state.boxes.filter(x => x.id !== id);
+        if (state.activeBoxFilter === id) state.activeBoxFilter = 'all';
+        saveState();
+        renderAll();
+        playFeedback('delete');
+        showToast('Profile deleted', 'info');
+        if (state.sheetsUrl && state.autoPushOnSave) syncAllToSheets(true);
+      });
+    }
+
+    // ---------- MODAL 3: CATEGORY CRUD ----------
+    function openCategoryModal(fromTx) {
+      returnToTxAfterCat = Boolean(fromTx);
+      playFeedback('tap');
+      document.getElementById('catNameInput').value = '';
+      document.getElementById('catEmojiInput').value = '🏷️';
+      const modal = document.getElementById('categoryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCategoryModal() {
+      const modal = document.getElementById('categoryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveCategory(e) {
+      e.preventDefault();
+      const name = document.getElementById('catNameInput').value.trim();
+      const emoji = document.getElementById('catEmojiInput').value.trim() || '🏷️';
+      const color = document.getElementById('catColorInput').value || '#10B981';
+      if (!name) return;
+      if (state.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        showToast('Category already exists', 'error');
+        return;
+      }
+      state.categories.push({ name, emoji, color });
+      saveState();
+      playFeedback('success');
+      closeCategoryModal();
+      renderAll();
+      if (returnToTxAfterCat) {
+        populateTxDropdowns(document.getElementById('txBoxId').value, name, document.getElementById('txPaymentMode').value);
+      }
+      showToast('Category "' + name + '" added ✓', 'success');
+      if (state.sheetsUrl && state.autoPushOnSave) syncAllToSheets(true);
+    }
+
+    function confirmDeleteCategory(name) {
+      if (state.categories.length <= 1) {
+        showToast('At least one category is required.', 'error');
+        return;
+      }
+      openConfirmModal('Delete Category "' + name + '"?', 'It will be removed from the category list.', () => {
+        state.categories = state.categories.filter(c => c.name !== name);
+        if (state.activeCategoryFilter === name) state.activeCategoryFilter = 'All';
+        saveState();
+        renderAll();
+        playFeedback('delete');
+        showToast('Category deleted', 'info');
+        if (state.sheetsUrl && state.autoPushOnSave) syncAllToSheets(true);
+      });
+    }
+
+    // ---------- MODAL 4: PAYMENT MODE CRUD ----------
+    function openPaymentModeModal(fromTx) {
+      returnToTxAfterPm = Boolean(fromTx);
+      playFeedback('tap');
+      document.getElementById('pmNameInput').value = '';
+      document.getElementById('pmShortInput').value = '';
+      const modal = document.getElementById('paymentModeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePaymentModeModal() {
+      const modal = document.getElementById('paymentModeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function savePaymentMode(e) {
+      e.preventDefault();
+      const name = document.getElementById('pmNameInput').value.trim();
+      const short = (document.getElementById('pmShortInput').value.trim() || name.slice(0, 3)).toUpperCase();
+      const color = document.getElementById('pmColorInput').value || '#6366F1';
+      if (!name) return;
+      if (state.paymentModes.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        showToast('Payment mode already exists', 'error');
+        return;
+      }
+      state.paymentModes.push({ name, brandKey: 'custom', color, short });
+      saveState();
+      playFeedback('success');
+      closePaymentModeModal();
+      renderAll();
+      if (returnToTxAfterPm) {
+        populateTxDropdowns(document.getElementById('txBoxId').value, document.getElementById('txCategory').value, name);
+      }
+      showToast('Payment mode "' + name + '" added ✓', 'success');
+      if (state.sheetsUrl && state.autoPushOnSave) syncAllToSheets(true);
+    }
+
+    function confirmDeletePaymentMode(name) {
+      if (state.paymentModes.length <= 1) {
+        showToast('At least one payment mode is required.', 'error');
+        return;
+      }
+      openConfirmModal('Delete Payment Mode "' + name + '"?', 'It will be removed from payment options.', () => {
+        state.paymentModes = state.paymentModes.filter(p => p.name !== name);
+        if (state.activePaymentFilter === name) state.activePaymentFilter = 'All';
+        saveState();
+        renderAll();
+        playFeedback('delete');
+        showToast('Payment mode deleted', 'info');
+        if (state.sheetsUrl && state.autoPushOnSave) syncAllToSheets(true);
+      });
+    }
+
+    // ---------- MODAL 5: CONFIRMATION ----------
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const okBtn = document.getElementById('confirmOkBtn');
+      okBtn.onclick = function () {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      };
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeConfirmModal() {
+      confirmCallback = null;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ---------- MODAL 6 & 7: PASSWORD-PROTECTED RESET ----------
+    function openResetPasswordModal() {
+      document.getElementById('resetPassInput').value = '';
+      document.getElementById('resetPassError').classList.add('hidden');
+      const modal = document.getElementById('resetPasswordModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetPasswordModal() {
+      const modal = document.getElementById('resetPasswordModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitResetWithPassword(e) {
+      e.preventDefault();
+      const entered = document.getElementById('resetPassInput').value;
+      const err = document.getElementById('resetPassError');
+      if (entered !== state.resetPassword) {
+        playFeedback('error');
+        err.textContent = 'Incorrect password. Please try again.';
+        err.classList.remove('hidden');
+        return;
+      }
+      state.transactions = [];
+      state.boxes.forEach(b => { b.baseAvailable = 0; });
+      saveState();
+      closeResetPasswordModal();
+      renderAll();
+      playFeedback('delete');
+      showToast('All data reset to ₹0 ✓', 'success');
+      if (state.sheetsUrl && state.autoPushOnSave) syncAllToSheets(true);
+    }
+
+    function openChangePasswordModal() {
+      document.getElementById('oldPassInput').value = '';
+      document.getElementById('newPassInput').value = '';
+      document.getElementById('confirmNewPassInput').value = '';
+      document.getElementById('changePassError').classList.add('hidden');
+      const modal = document.getElementById('changePasswordModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeChangePasswordModal() {
+      const modal = document.getElementById('changePasswordModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitChangePassword(e) {
+      e.preventDefault();
+      const oldP = document.getElementById('oldPassInput').value;
+      const newP = document.getElementById('newPassInput').value;
+      const confP = document.getElementById('confirmNewPassInput').value;
+      const err = document.getElementById('changePassError');
+
+      if (oldP !== state.resetPassword) {
+        playFeedback('error');
+        err.textContent = 'Current password is incorrect.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (newP !== confP) {
+        playFeedback('error');
+        err.textContent = 'New passwords do not match.';
+        err.classList.remove('hidden');
+        return;
+      }
+      state.resetPassword = newP;
+      saveState();
+      closeChangePasswordModal();
+      playFeedback('success');
+      showToast('Reset password updated ✓', 'success');
+    }
+
+    // ---------- GOOGLE SHEETS 2-WAY SYNC & AUTO-SYNC ----------
+    function toggleAutoSync(enabled) {
+      state.autoSyncEnabled = Boolean(enabled);
+      saveState();
+      renderAll();
+      playFeedback('tap');
+      const niceTime = formatDisplayTime(state.autoSyncTime || '03:00');
+      showToast(state.autoSyncEnabled ? 'Daily ' + niceTime + ' Auto-Sync enabled ✓' : 'Daily Auto-Sync disabled', 'info');
+    }
+
+    function updateAutoSyncTime(val) {
+      if (!val) return;
+      state.autoSyncTime = val;
+      saveState();
+      renderAll();
+      playFeedback('tap');
+      showToast('Daily Auto-Sync time set to ' + formatDisplayTime(val) + ' ✓', 'success');
+    }
+
+    function toggleAutoSyncOnOpen(enabled) {
+      state.autoSyncOnOpen = Boolean(enabled);
+      saveState();
+      playFeedback('tap');
+      showToast(state.autoSyncOnOpen ? 'Sync on App Open enabled ✓' : 'Sync on App Open disabled', 'info');
+    }
+
+    function toggleAutoPushOnSave(enabled) {
+      state.autoPushOnSave = Boolean(enabled);
+      saveState();
+      playFeedback('tap');
+      showToast(state.autoPushOnSave ? 'Instant Auto-Push enabled ✓' : 'Instant Auto-Push disabled', 'info');
+    }
+
+    function saveAndSyncSheets() {
+      const url = document.getElementById('sheetsUrlInput').value.trim();
+      if (!url) {
+        showToast('Please paste your Google Apps Script Web App URL.', 'error');
+        return;
+      }
+      state.sheetsUrl = url;
+      saveState();
+      syncAllToSheets(false);
+    }
+
+    function disconnectSheets() {
+      state.sheetsUrl = '';
+      state.lastSynced = null;
+      state.syncState = 'idle';
+      document.getElementById('sheetsUrlInput').value = '';
+      saveState();
+      showToast('Google Sheet disconnected', 'info');
+    }
+
+    async function pushItemsToSheets(items) {
+      if (!state.sheetsUrl) return;
+      state.syncState = 'syncing';
+      updateSyncStatusUI();
+      try {
+        await fetch(state.sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'add', items })
+        });
+        state.lastSynced = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        state.syncState = 'synced';
+        saveState();
+      } catch (e) {
+        state.syncState = 'error';
+        updateSyncStatusUI();
+      }
+    }
+
+    async function deleteItemFromSheets(id) {
+      if (!state.sheetsUrl) return;
+      state.syncState = 'syncing';
+      updateSyncStatusUI();
+      try {
+        await fetch(state.sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', id })
+        });
+        state.lastSynced = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        state.syncState = 'synced';
+        saveState();
+      } catch (e) {
+        state.syncState = 'error';
+        updateSyncStatusUI();
+      }
+    }
+
+    async function syncAllToSheets(silent) {
+      if (!state.sheetsUrl) {
+        if (!silent) showToast('Connect a Google Sheet URL first.', 'error');
+        return;
+      }
+      state.syncState = 'syncing';
+      updateSyncStatusUI();
+      try {
+        await fetch(state.sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'sync_all',
+            transactions: state.transactions,
+            boxes: state.boxes,
+            categories: state.categories,
+            paymentModes: state.paymentModes
+          })
+        });
+        state.lastSynced = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        state.syncState = 'synced';
+        saveState();
+        renderAll();
+        if (!silent) {
+          playFeedback('sync');
+          showToast('Synced ' + state.transactions.length + ' txns, ' + state.boxes.length + ' profiles & ' + state.categories.length + ' categories ✓', 'success');
+        }
+      } catch (err) {
+        state.syncState = 'error';
+        updateSyncStatusUI();
+        if (!silent) {
+          playFeedback('error');
+          showToast('Saved locally (Sync failed)', 'error');
+        }
+      }
+    }
+
+    async function pullFromSheets(silent) {
+      if (!state.sheetsUrl) {
+        if (!silent) showToast('Connect a Google Sheet URL first.', 'error');
+        return;
+      }
+      state.syncState = 'syncing';
+      updateSyncStatusUI();
+      try {
+        const res = await fetch(state.sheetsUrl);
+        const data = await res.json();
+
+        // Auto-create missing Profiles, Categories, PaymentModes from Sheet
+        if (Array.isArray(data.boxes)) {
+          data.boxes.forEach(sb => {
+            if (!sb || !sb.name) return;
+            if (!state.boxes.some(b => b.id === sb.id || b.name.toLowerCase() === String(sb.name).toLowerCase())) {
+              state.boxes.push({
+                id: sb.id || ('box-' + Date.now() + Math.random().toString(36).slice(2, 5)),
+                name: String(sb.name),
+                emoji: sb.emoji || '💼',
+                color: sb.color || '#3B82F6',
+                baseAvailable: Number(sb.baseAvailable) || 0
+              });
+            }
+          });
+        }
+
+        if (Array.isArray(data.categories)) {
+          data.categories.forEach(sc => {
+            if (!sc || !sc.name) return;
+            if (!state.categories.some(c => c.name.toLowerCase() === String(sc.name).toLowerCase())) {
+              state.categories.push({ name: String(sc.name), emoji: sc.emoji || '🏷️', color: sc.color || '#10B981' });
+            }
+          });
+        }
+
+        if (Array.isArray(data.paymentModes)) {
+          data.paymentModes.forEach(sp => {
+            if (!sp || !sp.name) return;
+            if (!state.paymentModes.some(p => p.name.toLowerCase() === String(sp.name).toLowerCase())) {
+              state.paymentModes.push({
+                name: String(sp.name),
+                brandKey: sp.brandKey || 'custom',
+                color: sp.color || '#6366F1',
+                short: sp.short || String(sp.name).slice(0, 3).toUpperCase()
+              });
+            }
+          });
+        }
+
+        let addedCount = 0;
+        if (Array.isArray(data.transactions)) {
+          data.transactions.forEach(st => {
+            if (!st || !st.amount) return;
+            const id = String(st.id || ('sheet-' + st.date + '-' + st.amount + '-' + st.description));
+            if (state.transactions.some(t => String(t.id) === id)) return;
+
+            // Ensure profile exists
+            let targetBox = state.boxes.find(b => b.id === st.boxId || (st.boxName && b.name.toLowerCase() === String(st.boxName).toLowerCase()));
+            if (!targetBox && st.boxName) {
+              targetBox = { id: st.boxId || ('box-' + Date.now()), name: String(st.boxName), emoji: '💼', color: '#6366F1', baseAvailable: 0 };
+              state.boxes.push(targetBox);
+            }
+            const catName = String(st.category || 'Other');
+            if (!state.categories.some(c => c.name.toLowerCase() === catName.toLowerCase())) {
+              state.categories.push({ name: catName, emoji: '🏷️', color: '#10B981' });
+            }
+            const pmName = String(st.paymentMode || 'Cash');
+            if (!state.paymentModes.some(p => p.name.toLowerCase() === pmName.toLowerCase())) {
+              state.paymentModes.push({ name: pmName, brandKey: 'custom', color: '#6366F1', short: pmName.slice(0, 3).toUpperCase() });
+            }
+
+            state.transactions.push({
+              id,
+              date: String(st.date || getCurrentLocalDate()).slice(0, 10),
+              time: String(st.time || '12:00').slice(0, 5),
+              description: String(st.description || 'Sheet Entry'),
+              boxId: targetBox ? targetBox.id : (state.boxes[0] ? state.boxes[0].id : 'box-personal'),
+              boxName: targetBox ? targetBox.name : 'Personal',
+              category: catName,
+              paymentMode: pmName,
+              type: String(st.type || 'expense').toLowerCase() === 'income' ? 'income' : 'expense',
+              amount: Number(st.amount) || 0
+            });
+            addedCount++;
+          });
+        }
+
+        state.lastSynced = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        state.syncState = 'synced';
+        saveState();
+        renderAll();
+        if (!silent) {
+          playFeedback('sync');
+          showToast('Pulled from Sheet (' + addedCount + ' new entries) ✓', 'success');
+        }
+      } catch (err) {
+        state.syncState = 'error';
+        updateSyncStatusUI();
+        if (!silent) {
+          playFeedback('error');
+          showToast('Pull failed. Check Web App URL & Anyone permission.', 'error');
+        }
+      }
+    }
+
+    async function checkDailyAutoSync() {
+      if (!state.autoSyncEnabled || !state.sheetsUrl) return;
+      const now = new Date();
+      const today = getCurrentLocalDate();
+      const [schedH, schedM] = (state.autoSyncTime || '03:00').split(':').map(Number);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const schedMins = (schedH || 0) * 60 + (schedM || 0);
+      if (nowMins >= schedMins && state.lastAutoSyncDate !== today) {
+        state.lastAutoSyncDate = today;
+        saveState();
+        await pullFromSheets(true);
+        await syncAllToSheets(true);
+        playFeedback('sync');
+        showToast('Daily ' + formatDisplayTime(state.autoSyncTime || '03:00') + ' Auto-Sync completed ✓', 'success');
+      }
+    }
+
+    function copyAppsScriptCode() {
+      const ta = document.createElement('textarea');
+      ta.value = APPS_SCRIPT_CODE;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        playFeedback('success');
+        showToast('Apps Script code copied ✓', 'success');
+      } catch (e) {
+        showToast('Copy failed — please select and copy manually.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ---------- CSV EXPORT & IMPORT ----------
+    function exportCSV() {
+      const headers = ['Date', 'Time', 'Description', 'Profile', 'Category', 'Payment Mode', 'Type', 'Amount'];
+      const rows = state.transactions.map(t => [
+        t.date || '',
+        t.time || '',
+        '"' + String(t.description || '').replace(/"/g, '""') + '"',
+        '"' + getBoxById(t.boxId).name.replace(/"/g, '""') + '"',
+        '"' + String(t.category || '').replace(/"/g, '""') + '"',
+        '"' + String(t.paymentMode || '').replace(/"/g, '""') + '"',
+        t.type || 'expense',
+        t.amount || 0
+      ]);
+      const csv = [headers.join(',')].concat(rows.map(r => r.join(','))).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'jankar-spend-' + state.selectedMonth + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      playFeedback('success');
+      showToast('CSV exported ✓', 'success');
+    }
+
+    function importCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const lines = String(e.target.result || '').split(/\r?\n/).filter(Boolean);
+        let imported = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(s => s.replace(/^"|"$/g, '').trim());
+          if (cols.length < 7) continue;
+          const date = cols[0] || getCurrentLocalDate();
+          const time = cols[1] || '12:00';
+          const description = cols[2] || 'Imported';
+          const boxName = cols[3] || '';
+          const category = cols[4] || 'Other';
+          const paymentMode = cols[5] || 'Cash';
+          const type = cols[6] && cols[6].toLowerCase() === 'income' ? 'income' : 'expense';
+          const amount = parseFloat(cols[7]) || 0;
+          if (!amount) continue;
+
+          let box = state.boxes.find(b => b.name.toLowerCase() === boxName.toLowerCase());
+          if (!box && boxName) {
+            box = { id: 'box-' + Date.now() + '-' + i, name: boxName, emoji: '💼', color: '#3B82F6', baseAvailable: 0 };
+            state.boxes.push(box);
+          }
+          if (!state.categories.some(c => c.name.toLowerCase() === category.toLowerCase())) {
+            state.categories.push({ name: category, emoji: '🏷️', color: '#10B981' });
+          }
+          if (!state.paymentModes.some(p => p.name.toLowerCase() === paymentMode.toLowerCase())) {
+            state.paymentModes.push({ name: paymentMode, brandKey: 'custom', color: '#6366F1', short: paymentMode.slice(0, 3).toUpperCase() });
+          }
+          state.transactions.unshift({
+            id: 'csv-' + Date.now() + '-' + i,
+            date,
+            time,
+            description,
+            boxId: box ? box.id : state.boxes[0].id,
+            boxName: box ? box.name : state.boxes[0].name,
+            category,
+            paymentMode,
+            type,
+            amount
+          });
+          imported++;
+        }
+        saveState();
+        renderAll();
+        playFeedback('success');
+        showToast('Imported ' + imported + ' transactions from CSV ✓', 'success');
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // ---------- TOAST NOTIFICATIONS ----------
+    function showToast(message, type) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        success: 'bg-slate-900 text-white border border-emerald-500/40',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg animate-toast ' + (colors[type] || colors.info);
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    // ---------- INITIALIZE APP ----------
+    function initApp() {
+      try {
+        const previewEl = document.getElementById('appsScriptPreview');
+        if (previewEl) previewEl.textContent = APPS_SCRIPT_CODE;
+        loadState();
+        applyTheme(state.theme);
+        setupPWAManifest();
+        switchTab('overview');
+        renderAll();
+
+        if (state.autoSyncOnOpen && state.sheetsUrl) {
+          pullFromSheets(true);
+        }
+        checkDailyAutoSync();
+        setInterval(checkDailyAutoSync, 60000);
+      } catch (err) {
+        console.error('App init error:', err);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
